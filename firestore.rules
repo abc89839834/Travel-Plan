@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// 旅途手帳 Trip Planner — Firestore 安全規則
+// 原則：身分一律來自 Firebase Auth 驗證過的帳號（request.auth.uid / request.auth.token.email），
+// 絕不信任客戶端自行輸入的 Email。角色以 trips/{tripId}/members/{uid} 文件為準。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isMember(tripId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid));
+    }
+    function memberRole(tripId) {
+      return get(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)).data.role;
+    }
+    function isOwner(tripId) {
+      return isMember(tripId) && memberRole(tripId) == 'owner';
+    }
+    function isEditor(tripId) {
+      return isMember(tripId) && (memberRole(tripId) == 'owner' || memberRole(tripId) == 'editor');
+    }
+    function validRole(role) {
+      return role in ['owner', 'editor', 'viewer'];
+    }
+
+    // 行程：只有成員可讀；只有建立者（ownerUid == uid）可建立；
+    // 只有擁有者可改／刪行程基本資料。
+    match /trips/{tripId} {
+      allow read: if isMember(tripId);
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isOwner(tripId);
+
+      // 成員文件：文件 ID 必須等於該成員自己的 uid，且 email 必須等於
+      // 其驗證過的 token email；角色只能是 owner/editor/viewer。
+      // 建立 members 只有「被邀請者本人」能做：憑待確認邀請
+      //（invites/{email} 狀態 pending）加入，角色須與邀請一致，
+      // 避免自行升級為 owner。擁有者不能憑 Email 替他人建立 members
+      // 文件（因為不知道對方的 uid，也無法證明該 Email 屬於誰）。
+      match /members/{uid} {
+        allow read: if isMember(tripId);
+        allow create: if isSignedIn() && uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && validRole(request.resource.data.role)
+          && (
+            // (a) 行程建立者本人註冊為 owner：行程的 ownerUid 就是自己
+            (request.resource.data.role == 'owner'
+              && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid)
+            // (b) 被邀請者本人憑待確認邀請加入，角色須與邀請一致
+            || (exists(/databases/$(database)/documents/trips/$(tripId)/invites/$(request.auth.token.email))
+              && get(/databases/$(database)/documents/trips/$(tripId)/invites/$(request.auth.token.email)).data.status == 'pending'
+              && get(/databases/$(database)/documents/trips/$(tripId)/invites/$(request.auth.token.email)).data.role == request.resource.data.role)
+          );
+        allow update: if isOwner(tripId) && validRole(request.resource.data.role);
+        allow delete: if isOwner(tripId);
+      }
+
+      // 待邀請：只有擁有者可建立／刪除；被邀請者本人可讀自己的邀請。
+      match /invites/{email} {
+        allow read: if isOwner(tripId)
+          || (isSignedIn() && request.auth.token.email == email);
+        allow create, delete: if isOwner(tripId)
+          && validRole(request.resource.data.role);
+        allow update: if isOwner(tripId)
+          || (isSignedIn() && request.auth.token.email == email
+              && request.resource.data.status == 'accepted');
+      }
+
+      // 每日行程表：成員可讀；擁有者／可編輯者可寫。
+      match /itinerary/{itemId} {
+        allow read: if isMember(tripId);
+        allow create, update, delete: if isEditor(tripId);
+      }
+
+      // 花費：成員可讀；擁有者／可編輯者可寫。
+      match /expenses/{expenseId} {
+        allow read: if isMember(tripId);
+        allow create, update, delete: if isEditor(tripId);
+      }
+    }
+
+    // 使用者資料：只有本人可讀寫自己的文件。
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // 其餘一律拒絕。
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
