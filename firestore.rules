@@ -34,6 +34,10 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if isOwner(tripId);
+      // 例外：擁有者／可編輯者標記結算轉帳已付時，只改 settlementDone 一個欄位。
+      // （若無此條，可編輯成員點「標記已付」會被上面的 isOwner 規則擋下。）
+      allow update: if isEditor(tripId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settlementDone']);
 
       // 成員文件：文件 ID 必須等於該成員自己的 uid，且 email 必須等於
       // 其驗證過的 token email；角色只能是 owner/editor/viewer。
