@@ -1,6 +1,9 @@
 rules_version = '2';
 
-// 旅途手帳 Trip Planner — Firestore 安全規則
+// 旅途手帳 Trip Planner — Firestore 安全規則（Couple-Test 合併版）
+// 本檔同時服務兩個 App：保留阿里山「旅遊頁面」的 tripPlans 集合，
+// 再加上 Trip Planner 的 trips／users 集合。部署到 Couple-Test 時整份
+// 覆蓋現行規則是安全的（tripPlans 條款已合併進來，不會斷掉阿里山 App 的存取）。
 // 原則：身分一律來自 Firebase Auth 驗證過的帳號（request.auth.uid / request.auth.token.email），
 // 絕不信任客戶端自行輸入的 Email。角色以 trips/{tripId}/members/{uid} 文件為準。
 service cloud.firestore {
@@ -24,6 +27,13 @@ service cloud.firestore {
     }
     function validRole(role) {
       return role in ['owner', 'editor', 'viewer'];
+    }
+
+    // 阿里山「旅遊頁面」App（Couple-Test 合併規則）：tripPlans 集合保留給
+    // redacted@example.invalid 與 redacted@example.invalid 讀寫，登入者須已驗證。
+    match /tripPlans/{docId} {
+      allow read, write: if isSignedIn()
+        && request.auth.token.email in ['redacted@example.invalid', 'redacted@example.invalid'];
     }
 
     // 行程：只有成員可讀；只有建立者（ownerUid == uid）可建立；
