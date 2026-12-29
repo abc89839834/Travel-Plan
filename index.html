@@ -141,7 +141,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
 
   <div class="card">
     <div id="modeBadge" class="info">目前模式：<b>演示模式</b>（尚未填入 Firebase 設定，資料只存在這台裝置的 localStorage）</div>
-    <label for="email">Email</label>
+    <label for="email" id="emailLabel">Email</label>
     <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
     <div style="height:12px"></div>
     <button class="btn" id="sendCodeBtn">寄送驗證碼（演示）</button>
@@ -154,13 +154,13 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
       <button class="btn" id="demoLoginBtn">用演示驗證碼登入</button>
     </div>
     <div id="firebaseLoginBox" class="hidden" style="margin-top:14px">
-      <div class="info">已填入 Firebase 設定。可改用 Email Link 登入：系統會寄一封含登入連結的信到你的信箱，點連結即完成驗證。登入身分一律以 Firebase 驗證過的帳號為準。</div>
+      <div class="info">已填入 Firebase 設定。請使用 Google 帳號登入（只開放 Google 登入，不使用 Email 登入）。登入身分一律以 Firebase 驗證過的帳號為準。</div>
       <div style="height:12px"></div>
-      <button class="btn" id="sendLinkBtn">寄送 Email 登入連結（Firebase）</button>
-      <p class="small" id="linkStatus"></p>
+      <button class="btn" id="googleLoginBtn">使用 Google 登入</button>
+      <p class="small" id="googleLoginStatus"></p>
     </div>
-    <p class="small" style="margin-top:14px">第一次使用？輸入 Email，演示模式會在畫面顯示驗證碼；Firebase 模式則改寄登入連結到信箱。登入或使用即表示你了解這是原型，角色控管須等 Firebase 接好才生效。</p>
-    <details><summary>登入遇到問題？</summary><p class="muted">演示模式：驗證碼直接顯示在畫面，重新寄送會產生新的一組。Firebase 模式：連結只在寄信當下開啟的瀏覽器有效，換裝置或清掉瀏覽資料要重新寄；收不到信先檢查垃圾郵件。</p></details>
+    <p class="small" style="margin-top:14px">第一次使用？演示模式輸入 Email，畫面會顯示驗證碼；Firebase 模式請點「使用 Google 登入」。登入或使用即表示你了解這是原型，角色控管須等 Firebase 接好才生效。</p>
+    <details><summary>登入遇到問題？</summary><p class="muted">演示模式：驗證碼直接顯示在畫面，重新寄送會產生新的一組。Firebase 模式：只開放 Google 登入；手機上會跳轉到 Google 登入頁，完成後自動回到本頁；若被瀏覽器擋住彈出視窗，請允許本頁彈出視窗後再試。</p></details>
     <details><summary>想當成 App 用？</summary><p class="muted">iPhone 用 Safari「分享」→「加入主畫面」；Android 用 Chrome 選單 →「加到主畫面」。</p></details>
   </div>
   <footer>旅途手帳 Trip Planner（原型 v3）<br>本頁為自行設計的類似功能原型，未複製 justourtrips.com 的版面文字與素材。</footer>
@@ -276,7 +276,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
   <!-- 設定 -->
   <div id="viewSettings" class="hidden">
     <div class="card"><h3 style="margin-top:0">Firebase 設定</h3>
-      <p class="muted">填入 Firebase Web App 的設定後，頁面會自動改用 Firebase Auth（Email Link）+ Firestore 即時同步；未填時維持演示模式（localStorage）。設定只存在這台裝置的 localStorage，不會上傳到 GitHub。</p>
+      <p class="muted">填入 Firebase Web App 的設定後，頁面會自動改用 Firebase Auth（Google 登入）+ Firestore 即時同步；未填時維持演示模式（localStorage）。設定只存在這台裝置的 localStorage，不會上傳到 GitHub。</p>
       <label>apiKey <input id="cfgApiKey" placeholder="（留空＝演示模式）"></label>
       <label>authDomain <input id="cfgAuthDomain" placeholder="例如：xxx.firebaseapp.com"></label>
       <label>projectId <input id="cfgProjectId" placeholder="例如：xxx"></label>
@@ -308,7 +308,7 @@ trips/{tripId}/expenses/{expenseId}
           shares: [{key, shares}], amounts: [{key, amount}]}
   （缺省 = 全體成員均分；amounts 模式的金額合計須等於總額）
   receiptPhoto（照片，封存時轉文字後刪除）, receiptText, taxRefund, taxRefundDone</pre></details>
-      <details><summary>接線步驟（摘要，詳見 README）</summary><p class="muted">1. Firebase Console 建立專案 → 2. Authentication 開 Email Link 登入 → 3. Firestore 建資料庫（正式模式）→ 4. 建立 Web App、把設定貼到上方 → 5. 部署 firestore.rules → 6. 把 GitHub Pages 網域加進 Authentication「授權網域」。第一步：把身分從演示 Email 換成 Firebase ID token / currentUser，並重新檢查每一個角色判斷。</p></details>
+      <details><summary>接線步驟（摘要，詳見 README）</summary><p class="muted">1. Firebase Console 建立專案 → 2. Authentication 只開 Google 登入（不開 Email/Password） → 3. Firestore 建資料庫（正式模式）→ 4. 建立 Web App、把設定貼到上方 → 5. 部署 firestore.rules → 6. 把 GitHub Pages 網域加進 Authentication「授權網域」。第一步：把身分從演示 Email 換成 Firebase ID token / currentUser，並重新檢查每一個角色判斷。</p></details>
     </div>
     <div class="card"><button class="btn secondary" id="logoutBtn">登出</button>
     <button class="btn secondary" id="resetDemoBtn" style="margin-top:8px">清除演示資料（恢復範例行程）</button></div>
@@ -482,14 +482,14 @@ trips/{tripId}/expenses/{expenseId}
 "use strict";
 /* ===== 旅途手帳 Trip Planner — 單檔原型 v3 =====
    資料層：config 未填 = 演示模式 (localStorage)；
-   填入 firebaseConfig 後 = Firebase 模式 (Auth Email Link + Firestore onSnapshot)。
+   填入 firebaseConfig 後 = Firebase 模式 (Auth Google 登入 + Firestore onSnapshot)。
    身分原則：演示模式的身分只是畫面上的演示，不可當成真的權限；
    Firebase 模式的身分一律來自 firebase.auth().currentUser（驗證過的 ID token），
    絕不以使用者自行輸入的 Email 當身分。角色判斷以 Firestore members/{uid} 為準。
    v3 新增：底部導覽、浮動＋按鈕、滿版表單、行程編輯與拖曳排序、每段前往方式與
    真實路線（OSRM 道路／Overpass 鐵軌／道路近似）、收據封存轉文字、費用四頁籤與
    個人應負擔總覽、願望清單、活動紀錄、每日天氣住宿進度日記、行程設定與封存。 */
-var LS_DATA='tripPlannerDemoDataV1', LS_CFG='tripPlannerFirebaseConfig', LS_EMAIL='tripPlannerEmailForSignIn';
+var LS_DATA='tripPlannerDemoDataV1', LS_CFG='tripPlannerFirebaseConfig';
 var LS_ROUTE_CACHE='tripPlannerRouteCacheV1', LS_WISHES='tripPlannerWishesV1', LS_ACTIVITY='tripPlannerActivityV1', LS_ONBOARD='tripPlannerOnboardSeenV1';
 var VERSION='v3';
 var $=function(id){return document.getElementById(id)};
@@ -571,7 +571,12 @@ function showApp(){ $('loginView').classList.add('hidden');$('appView').classLis
  setSyncBadge(); showNav(currentNav==='home'?'home':currentNav); renderMembers(); fillCfgForm(); if(currentTripId) renderDetail(); maybeOnboard(); }
 function showLogin(){ $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
  $('firebaseLoginBox').classList.toggle('hidden',mode!=='firebase');
- $('modeBadge').innerHTML='目前模式：<b>'+(mode==='firebase'?'Firebase':'演示模式')+'</b>'+(mode==='demo'?'（尚未填入 Firebase 設定，資料只存在這台裝置的 localStorage）':'（Email Link + Firestore）');}
+ /* Firebase 模式只開放 Google 登入，隱藏演示登入（Email 輸入＋驗證碼按鈕） */
+ $('emailLabel').classList.toggle('hidden',mode==='firebase');
+ $('email').classList.toggle('hidden',mode==='firebase');
+ $('sendCodeBtn').classList.toggle('hidden',mode==='firebase');
+ if(mode==='firebase')$('demoCodeBox').classList.add('hidden');
+ $('modeBadge').innerHTML='目前模式：<b>'+(mode==='firebase'?'Firebase':'演示模式')+'</b>'+(mode==='demo'?'（尚未填入 Firebase 設定，資料只存在這台裝置的 localStorage）':'（Google 登入 + Firestore）');}
 /* ===== 新手導覽（第一次開啟顯示，可跳過） ===== */
 var ONBOARD_STEPS=[
  {t:'建立行程',d:'在首頁點「＋ 新增旅行」，填名稱、目的地與起訖日期，就能開始排每天的行程。'},
@@ -596,15 +601,15 @@ function initFirebase(){if(!cfgComplete(cfg))return false;if(typeof firebase==='
   fbAuth.onAuthStateChanged(function(fu){if(fu){user={email:fu.email||'',uid:fu.uid,demo:false};mode='firebase';fbConnected=true;subscribeTrips();showApp();}
    else{fbConnected=false;if(mode==='firebase')setSyncBadge();}});
   return true;}catch(e){console.error(e);alert('Firebase 初始化失敗：'+e.message);return false}}
-function sendEmailLink(){var em=$('email').value.trim();if(!em||em.indexOf('@')<0){alert('請先輸入 Email');return}
- var action={url:location.href,handleCodeInApp:true};
- fbAuth.sendSignInLinkToEmail(em,action).then(function(){localStorage.setItem(LS_EMAIL,em);$('linkStatus').textContent='登入連結已寄出，請到信箱點連結完成登入。';})
- .catch(function(e){$('linkStatus').textContent='寄送失敗：'+e.message;});}
-$('sendLinkBtn').onclick=function(){if(!fbAuth&&!initFirebase())return;sendEmailLink();};
-function handleEmailLinkReturn(){if(mode!=='firebase'||typeof firebase==='undefined'||!fbAuth)return;
- if(fbAuth.isSignInWithEmailLink(location.href)){var em=localStorage.getItem(LS_EMAIL)||window.prompt('請輸入你收信的 Email 以完成登入');
-  if(!em)return;fbAuth.signInWithEmailLink(em,location.href).then(function(){localStorage.removeItem(LS_EMAIL);history.replaceState(null,'',location.pathname);})
-  .catch(function(e){alert('Email Link 登入失敗：'+e.message);});}}
+function signInWithGoogle(){if(!fbAuth&&!initFirebase())return;
+ var provider=new firebase.auth.GoogleAuthProvider();
+ var isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+ if(isMobile){fbAuth.signInWithRedirect(provider).catch(function(e){$('googleLoginStatus').textContent='Google 登入失敗：'+e.message;});}
+ else{fbAuth.signInWithPopup(provider).catch(function(e){$('googleLoginStatus').textContent='Google 登入失敗：'+e.message;});}}
+$('googleLoginBtn').onclick=function(){signInWithGoogle();};
+function handleGoogleRedirectReturn(){if(mode!=='firebase'||typeof firebase==='undefined'||!fbAuth)return;
+ fbAuth.getRedirectResult().then(function(){/* 登入成功由 onAuthStateChanged 接手顯示主畫面 */})
+ .catch(function(e){if(e&&e.code&&e.code!=='auth/no-auth-event'){alert('Google 登入失敗：'+e.message);}});}
 /* ===== Firestore 訂閱（onSnapshot 即時同步） ===== */
 function tripFromDoc(doc){var d=doc.data();return {id:doc.id,title:d.title,startDate:d.startDate,endDate:d.endDate,cover:d.cover||'#8fb8ff',destination:d.destination||'',isSample:false,
  settlementDone:d.settlementDone||{},archived:!!d.archived,archivedAt:d.archivedAt||null,budget:d.budget!=null?d.budget:null,budgetCurrency:d.budgetCurrency||'TWD',
@@ -1369,7 +1374,7 @@ function renderMembers(){var t=currentTripId?getTrip(currentTripId):null;var el=
 $('inviteBtn').onclick=function(){var t=currentTripId?getTrip(currentTripId):null;if(!t){alert('請先在「我的行程」點進一個行程。');return}
  var em=$('inviteEmail').value.trim().toLowerCase(),role=$('inviteRole').value;if(!em||em.indexOf('@')<0){alert('請填正確 Email');return}
  if(mode==='firebase'){if(myRole(t)!=='owner'){alert('只有擁有者可以邀請成員。');return}
-  fbDb.collection('trips').doc(t.id).collection('invites').doc(em).set({email:em,role:role,invitedBy:user.uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('inviteNote').textContent='已建立待確認邀請。對方須先用此 Email 以 Email Link 登入，再點「以驗證過的身分加入此行程」，才會建立 members 文件。';renderMembers();});
+  fbDb.collection('trips').doc(t.id).collection('invites').doc(em).set({email:em,role:role,invitedBy:user.uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('inviteNote').textContent='已建立待確認邀請。對方須先用此 Email 的 Google 帳號登入，再點「以驗證過的身分加入此行程」，才會建立 members 文件。';renderMembers();});
  }else{(t.members=t.members||[]).push({email:em,role:role});saveDemo();$('inviteNote').textContent='演示模式：已加入本機成員列表，但角色未強制執行。';renderMembers();}
  logActivity('邀請成員 '+em+'（'+role+'）',t.id);
  $('inviteEmail').value='';};
@@ -1400,8 +1405,8 @@ function fillCfgForm(){var c=loadCfg();$('cfgApiKey').value=c.apiKey||'';$('cfgA
 $('saveCfgBtn').onclick=function(){var c={apiKey:$('cfgApiKey').value.trim(),authDomain:$('cfgAuthDomain').value.trim(),projectId:$('cfgProjectId').value.trim(),storageBucket:$('cfgStorageBucket').value.trim(),messagingSenderId:$('cfgMessagingSenderId').value.trim(),appId:$('cfgAppId').value.trim()};
  localStorage.setItem(LS_CFG,JSON.stringify(c));cfg=c;
  if(!cfgComplete(c)){mode='demo';$('cfgStatus').textContent='設定不完整，已回到演示模式。';setSyncBadge();return}
- mode='firebase';$('cfgStatus').textContent='設定已儲存，正在初始化 Firebase…請用 Email Link 登入。';
- if(initFirebase()){showLogin();handleEmailLinkReturn();}};
+ mode='firebase';$('cfgStatus').textContent='設定已儲存，正在初始化 Firebase…請使用 Google 登入。';
+ if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
 $('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg={};mode='demo';fbApp=null;fbAuth=null;fbDb=null;$('cfgStatus').textContent='已清除設定，回到演示模式。';fillCfgForm();setSyncBadge();};
 $('logoutBtn').onclick=function(){doLogout();};
 $('resetDemoBtn').onclick=function(){if(!confirm('確定清除演示資料並恢復範例行程嗎？'))return;localStorage.removeItem(LS_DATA);demo=loadDemo();currentTripId=null;$('tripDetailView').classList.add('hidden');$('fab').classList.add('hidden');showNav('home');};
@@ -1483,7 +1488,7 @@ $('fab').onclick=function(){if(!getTrip(currentTripId))return;openSheet('fabShee
 $('fabAddItBtn').onclick=function(){closeSheet('fabSheet');openItSheet(null);};
 $('fabAddExBtn').onclick=function(){closeSheet('fabSheet');openExSheet(null);};
 /* ===== 啟動 ===== */
-(function(){if(mode==='firebase'){initFirebase();}showLogin();if(mode==='firebase')handleEmailLinkReturn();})();
+(function(){if(mode==='firebase'){initFirebase();}showLogin();if(mode==='firebase')handleGoogleRedirectReturn();})();
 </script>
 </body>
 </html>
