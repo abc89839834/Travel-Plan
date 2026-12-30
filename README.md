@@ -15,7 +15,7 @@
 - **費用個人應負擔總覽**：總覽上方「總覽範圍」下拉框，預設全部成員；選成員後以應負擔份額為基準，顯示應負擔總額與佔全團百分比、六分類金額與占比及長條、逐筆分攤明細，下方有先付總額與多付／少付差額（參考）。
 - **願望清單**：記下想去的地方，可一鍵匯入到某一天的行程；Firebase 模式存在 `users/{uid}` 文件的 `wishes` 欄位（規則只允許讀寫本人文件）。
 - **靜態架構的改法**（與空間版不同之處）：空間版是 fullstack（server 端資料庫），靜態版是單一 `index.html`＋Firebase JS SDK 直連；`route_cache` 改放瀏覽器 localStorage、`settlementDone` 沿用 Firestore 文件欄位、活動紀錄僅存本機、每日天氣／住宿／日記與行程設定存在行程文件（Firebase 模式只有擁有者可改，規則如此）、願望清單存在使用者文件。
-- **內建 Firebase 設定＋登入允許名單**（2026-12-30）：Couple-Test 的 Firebase 設定已寫進 `index.html` 的 `DEFAULT_CFG` 當預設，任何瀏覽器打開預設就是 Firebase 模式（Google 登入＋Firestore）；設定頁仍可填自訂設定覆蓋（只存在該瀏覽器的 localStorage）。演示驗證碼與 Google 登入都只限允許名單內的 Email（`ALLOWED_EMAILS`，與 Firestore 規則 tripPlans 條款同一組）；名單寫死在程式裡，規則改了要手動同步。Firebase Web 設定是公開給前端用的，安全靠 Firestore 規則在擋，不靠這組設定保密。
+- **內建 Firebase 設定＋規則允許名單**（2026-12-30）：Couple-Test 的 Firebase 設定已寫進 `index.html` 的 `DEFAULT_CFG` 當預設，任何瀏覽器打開預設就是 Firebase 模式（Google 登入＋Firestore）；設定頁仍可填自訂設定覆蓋（只存在該瀏覽器的 localStorage）。登入允許名單只有一份，放在 `firestore.rules` 的 `isAllowlisted()`（本機檔案，不推上 GitHub，部署時從本機貼到 Firebase Console）：只有名單內的 Google 帳號能讀寫行程與使用者資料，名單外帳號登入後讀取會被規則拒絕，App 會顯示權限被拒訊息並提供登出；以後新增成員只改規則這一處，網頁不用改。Firebase Web 設定是公開給前端用的，安全靠 Firestore 規則在擋，不靠這組設定保密。
 
 ## v2 新增功能
 
@@ -40,20 +40,20 @@
 | 檔案 | 說明 |
 | --- | --- |
 | `index.html` | 全部功能：登入、行程、每日行程表、花費、足跡地圖、成員、Firebase 設定 |
-| `firestore.rules` | Firestore 安全規則（見下） |
+| `firestore.rules` | Firestore 安全規則（見下；本機檔案，部署時從本機貼到 Firebase Console，不推上 GitHub） |
 | `.nojekyll` | 停用 GitHub Pages 的 Jekyll 處理 |
 | `README.md` | 本文件 |
 
 ## 本機開啟 / GitHub Pages
 
 - 本機：直接用瀏覽器開啟 `index.html` 即可（地圖與 Firebase CDN 需要網路）。
-- GitHub Pages：把這三個檔案推到 repo 的 `main` 分支根目錄 → Settings → Pages → Source 選 `Deploy from a branch`、`main`、`/(root)` → 網址為 `https://abc89839834.github.io/Travel-Plan/`。
+- GitHub Pages：把 `index.html`、`README.md`、`.nojekyll` 推到 repo 的 `main` 分支根目錄（`firestore.rules` 不推上 GitHub，部署時從本機貼到 Firebase Console）→ Settings → Pages → Source 選 `Deploy from a branch`、`main`、`/(root)` → 網址為 `https://abc89839834.github.io/Travel-Plan/`。
 - **注意**：Google 登入（redirect／popup）需要把實際網域（例如 `abc89839834.github.io`）加進 Firebase Authentication「授權網域」，否則會被拒；Couple-Test 已加好。
 
 ## 功能
 
-- 登入頁：深藍星空畫面。Firebase 模式顯示「使用 Google 登入」按鈕（僅允許名單內的 Google 帳號）。
-- 演示模式（內建設定被清掉或 Firebase SDK 載入失敗時才會出現）：輸入允許名單內的 Email 後點「寄送驗證碼（演示）」，驗證碼**直接顯示在畫面**，輸入即登入；名單外的 Email 拿不到驗證碼。
+- 登入頁：深藍星空畫面。Firebase 模式顯示「使用 Google 登入」按鈕（登入後由 Firestore 規則檢查是否在允許名單內）。
+- 演示模式（內建設定被清掉或 Firebase SDK 載入失敗時才會出現）：輸入 Email 後點「寄送驗證碼（演示）」，驗證碼**直接顯示在畫面**，輸入即登入；演示資料只存在本機、不上雲端。
 - 行程：新增／編輯／刪除、封面顏色、起訖日期。內建一筆標示清楚的**範例行程「阿里山三天兩夜（2026-12-25～27）」**，可直接刪除。
 - 每日行程表：日期、開始／結束時間、地點、類別、經緯度、備註、連結、金額、照片、候選店家、前往方式與預估分鐘數；**地點可用 Nominatim 搜尋店家／景點名稱後點選帶入經緯度**，也可手動填寫或貼 Google 地圖連結；卡片右上角 ≡ 把手可拖曳排序，點卡片看細節；每日有天氣／住宿／完成進度條／旅遊日記／一鍵匯入。
 - 花費：項目、類別、金額、幣別（TWD / USD / JPY / HKD / EUR / KRW），類別長條統計、各幣別合計（不同幣別不換算加總）；**每筆花費有「誰先付錢」（多人個別金額）與「如何分」（均分／按份數／自訂金額），行程細節頁有分幣別「結算」**（淨額、建議轉帳、可標記已付、全部結清）。
@@ -65,8 +65,8 @@
 
 ## ⚠️ 演示登入警告（原型限制，先讀這段）
 
-- 演示驗證碼顯示在畫面上，**不是真的認證**；只有允許名單內的 Email 能拿到驗證碼（`ALLOWED_EMAILS`，與 Firestore 規則同一組），名單外的 Email 會被拒絕。
-- Google 登入也只限允許名單內的帳號：`onAuthStateChanged` 收到已登入使用者時檢查驗證過的 Email，不在名單內立即登出、不進主畫面。
+- 演示驗證碼顯示在畫面上，**不是真的認證**；演示模式只存在本機、不上雲端，角色控管不強制執行。
+- 登入允許名單只在 Firestore 規則裡（`firestore.rules` 的 `isAllowlisted()`，本機檔案、不推上 GitHub）：名單外的 Google 帳號登入後，讀取行程會被規則拒絕，App 顯示「此帳號不在允許名單內」並提供登出；以後新增成員只改規則這一處。
 - 演示模式下，成員的擁有者／可編輯／只能看**不強制執行**，只是顯示。
 - 在 Firebase 接好之前，**請勿放真實敏感資料、請勿公開分享連結、請勿邀請真實成員**。
 
@@ -109,16 +109,16 @@ firebase deploy --only firestore:rules
 
 Firebase Console → Authentication →「設定」→「授權網域」→ 新增 `abc89839834.github.io`（以及本機測試用的 `localhost`，如需要）。
 
-### 5. 登入流程（Google 登入，只限允許名單）
+### 5. 登入流程（Google 登入，規則檢查允許名單）
 
 1. 在登入頁點「使用 Google 登入」（手機用 redirect 回跳，桌機用 popup）。
 2. 選 Google 帳號完成登入，回到本頁即完成登入。
-3. 登入狀態由 `onAuthStateChanged` 維持；登入者的 Email / uid 一律來自驗證過的 Firebase 帳號（`currentUser` / ID token），**絕不以使用者自行輸入的 Email 當身分**。`onAuthStateChanged` 會檢查 Email 是否在允許名單內，不在名單內立即登出、不進主畫面。
+3. 登入狀態由 `onAuthStateChanged` 維持；登入者的 Email / uid 一律來自驗證過的 Firebase 帳號（`currentUser` / ID token），**絕不以使用者自行輸入的 Email 當身分**。允許名單由 Firestore 規則檢查（`isAllowlisted()`）：名單外的帳號登入後讀取會被拒絕，App 顯示權限被拒訊息並提供登出。
 
 ### 6. 邀請成員流程（Firebase 模式）
 
 1. 行程擁有者在「成員」頁輸入對方 Email 與角色 → 建立 `trips/{tripId}/invites/{email}`（狀態 pending）。
-2. 對方用**同一個 Email 的 Google 帳號**登入（須在允許名單內）。
+2. 對方用**同一個 Email 的 Google 帳號**登入（須先加進 `firestore.rules` 的允許名單並重新部署規則）。
 3. 對方進該行程的「成員」頁，點「以驗證過的身分加入此行程」→ 以自己的 uid 建立 `trips/{tripId}/members/{uid}`，邀請改為 accepted。
 4. 之後角色判斷一律查該 members 文件；離開／移除成員由擁有者刪除該文件。
 
@@ -148,7 +148,7 @@ trips/{tripId}/expenses/{expenseId}
 
 ## 已知限制
 
-- 已在 Couple-Test 專案實測（2026-12-30）：Google 登入、Firestore 同步、memberUids 查詢皆通過；登入允許名單（僅兩個 Email）已實作，未在真實手機上測陌生帳號被拒的流程。
+- 已在 Couple-Test 專案實測（2026-12-30）：Google 登入、Firestore 同步、memberUids 查詢皆通過；登入允許名單改由 Firestore 規則強制執行（`firestore.rules` 的 `isAllowlisted()`，網頁不再放 Email），新版規則尚未部署，未在真實手機上測陌生帳號被拒的流程。
 - Leaflet 地圖圖磚需連網載入 OpenStreetMap；離線時顯示地點列表。
 - 刪除行程在 Firebase 模式下不做遞迴刪除子集合（避免誤刪），請在 Firestore Console 刪除。
 - 圖片／照片上傳尚未實作（回憶功能留待下一版接 Firebase Storage）。
