@@ -96,7 +96,7 @@ firebase deploy --only firestore:rules
 
 規則摘要：
 
-- 只有登入者可讀寫**自己是成員**的行程（`trips/{tripId}/members/{uid}` 存在）。
+- 只有登入者可讀寫**自己是成員**的行程：行程列表讀取認行程文件本身的 `memberUids` 陣列（查詢用 `where('memberUids','array-contains',uid)`，前端再依 `createdAt` 排序，不需複合索引）；建立行程時 `memberUids` 為 `[建立者 uid]`，被邀請者加入時把自己加進去。子集合（行程表／花費／成員）讀寫仍以 `trips/{tripId}/members/{uid}` 存在為準。
 - 行程基本資料只有擁有者可改／刪；**例外：擁有者／可編輯者可只改 `settlementDone` 一個欄位**（標記結算轉帳已付），其他欄位仍只有擁有者可改——v2 新增此條，否則可編輯成員點「標記已付」會被擋下。花費文件的 `paidBy`／`split`／`note` 欄位不受規則限制（花費本來就是擁有者／可編輯者可寫）。
 - `members` 寫入僅擁有者；或被邀請者本人憑待確認邀請（`invites/{email}` 狀態 pending）加入時建立自己的文件。
 - `members` 文件 ID 必須等於該成員的 uid，且 email 必須等於其驗證過的 token email。
