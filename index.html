@@ -515,7 +515,7 @@ var VERSION='v3';
 var $=function(id){return document.getElementById(id)};
 function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function todayStr(){return new Date().toISOString().slice(0,10)}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function round2(n){return Math.round((Number(n)||0)*100)/100}
 function haversineM(a,b,c,d){var R=6371000,rad=Math.PI/180;var dLa=(c-a)*rad,dLo=(d-b)*rad;var h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dLo/2)*Math.sin(dLo/2);return 2*R*Math.asin(Math.sqrt(h))}
 function fmtDist(m){if(m==null)return '';if(m<1000)return Math.round(m)+' 公尺';return (Math.round(m/100)/10)+' 公里'}
@@ -856,11 +856,11 @@ function fitMapToBounds(bounds){if(!map||!bounds.length)return;
  setTimeout(function(){if(!map)return;var z=map.getZoom();if(z>16)map.setZoom(16);if(z<2)map.setZoom(2);},50);}
 $('showAllBtn').onclick=function(){var t=getTrip(currentTripId);if(!t)return;renderMap(t);};
 /* ===== 渲染：首頁／行程列表 ===== */
-function tripCardHtml(t){return '<div class="trip" data-id="'+esc(t.id)+'"><div class="cover" style="background:'+esc(t.cover||'#8fb8ff')+'"></div><div><h3>'+esc(t.title)+(t.isSample?'<span class="badge">範例資料 · 可刪除</span>':'')+(t.archived?'<span class="badge arch">已封存</span>':'')+'</h3><p>'+esc(t.startDate||'')+' ～ '+esc(t.endDate||'')+(t.destination?' · '+esc(t.destination):'')+' · '+(t.itinerary||[]).length+' 個行程項目</p></div></div>'}
+function tripCardHtml(t){return '<div class="trip" data-id="'+esc(t.id)+'"><div class="cover" style="background:'+esc(t.cover||'#8fb8ff')+'"></div><div><h3>'+esc(t.title)+(t.isSample?'<span class="badge">範例資料 · 可刪除</span>':'')+(t.archived?'<span class="badge arch">已封存</span>':'')+'</h3><p>'+esc(t.startDate||'')+' ～ '+esc(t.endDate||'')+(t.destination?' · '+esc(t.destination):'')+'</p></div></div>'}
 function bindTripCards(el){el.querySelectorAll('.trip').forEach(function(n){n.onclick=function(){openTrip(n.getAttribute('data-id'));};});}
 function renderHome(){var el=$('homeTripList');if(!demo.trips.length){el.innerHTML='<p class="muted">還沒有行程，新增一個吧。</p>';}
  else{el.innerHTML=demo.trips.map(tripCardHtml).join('');bindTripCards(el);}
- $('homeSummary').textContent=demo.trips.length?('目前有 '+demo.trips.length+' 趟旅行，'+demo.trips.reduce(function(s,t){return s+(t.itinerary||[]).length},0)+' 個行程項目。'):'還沒有行程，新增一趟旅行開始規劃吧。';}
+ $('homeSummary').textContent=demo.trips.length?('目前有 '+demo.trips.length+' 趟旅行。'):'還沒有行程，新增一趟旅行開始規劃吧。';}
 function renderTrips(){var el=$('tripList');if(!demo.trips.length){el.innerHTML='<p class="muted">還沒有行程，新增一個吧。</p>';return}
  el.innerHTML=demo.trips.map(tripCardHtml).join('');bindTripCards(el);}
 function openTrip(id){currentTripId=id;currentDayFilter='all';currentMapDay='all';currentExpTab='overview';
@@ -1295,7 +1295,7 @@ document.querySelectorAll('#expTabs button').forEach(function(b){b.onclick=funct
  renderExpenses(getTrip(currentTripId));};});
 function renderExpenses(t){if(!t)return;
  ['expOverview','expDetail','expTax','expSettle'].forEach(function(id){$(id).classList.add('hidden')});
- ({overview:'expOverview',detail:'expDetail',tax:'expTax',settle:'expSettle'})[currentExpTab].classList.remove('hidden');
+ $(({overview:'expOverview',detail:'expDetail',tax:'expTax',settle:'expSettle'})[currentExpTab]).classList.remove('hidden');
  if(currentExpTab==='overview')renderExpOverview(t);
  else if(currentExpTab==='detail')renderExpDetail(t);
  else if(currentExpTab==='tax')renderExpTax(t);
