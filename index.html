@@ -614,10 +614,13 @@ function handleGoogleRedirectReturn(){if(mode!=='firebase'||typeof firebase==='u
 function tripFromDoc(doc){var d=doc.data();return {id:doc.id,title:d.title,startDate:d.startDate,endDate:d.endDate,cover:d.cover||'#8fb8ff',destination:d.destination||'',isSample:false,
  settlementDone:d.settlementDone||{},archived:!!d.archived,archivedAt:d.archivedAt||null,budget:d.budget!=null?d.budget:null,budgetCurrency:d.budgetCurrency||'TWD',
  receiptDays:d.receiptDays!=null?d.receiptDays:3,transportInfo:d.transportInfo!==false,theme:d.theme||THEMES[0].css,dayMeta:d.dayMeta||{},fxRecords:d.fxRecords||[],
- itinerary:[],expenses:[],members:[],_fb:true};}
-function subscribeTrips(){if(!fbDb)return;if(unsubTrips)unsubTrips();
- unsubTrips=fbDb.collection('trips').orderBy('createdAt','desc').onSnapshot(function(snap){fbConnected=true;
-   demo={trips:snap.docs.map(tripFromDoc)};setSyncBadge();renderTrips();renderHome();if(currentTripId)subscribeDetail(currentTripId);},
+ itinerary:[],expenses:[],members:[],memberUids:d.memberUids||[],_fb:true};}
+/* 行程列表查詢：Firestore 規則不是篩選器，整集合查詢會被整筆拒絕。
+   改用 memberUids array-contains 只查自己是成員的行程，規則才能放行；
+   排序改在前端依 createdAt 由新到舊（單一 array-contains 查詢不需複合索引）。 */
+function subscribeTrips(){if(!fbDb||!user)return;if(unsubTrips)unsubTrips();
+ unsubTrips=fbDb.collection('trips').where('memberUids','array-contains',user.uid).onSnapshot(function(snap){fbConnected=true;
+   demo={trips:snap.docs.slice().sort(function(a,b){var ca=a.data().createdAt,cb=b.data().createdAt;var ta=ca&&ca.toMillis?ca.toMillis():0,tb=cb&&cb.toMillis?cb.toMillis():0;return tb-ta;}).map(tripFromDoc)};setSyncBadge();renderTrips();renderHome();if(currentTripId)subscribeDetail(currentTripId);},
   function(err){console.error(err);fbConnected=false;setSyncBadge();alert('Firestore 讀取被拒或連線失敗（'+err.message+'），改顯示本機資料並標示未同步。');});}
 function subscribeDetail(tid){if(!fbDb)return;if(unsubDetail)unsubDetail();
  var base=fbDb.collection('trips').doc(tid);
@@ -683,7 +686,7 @@ function fbAdd(col,doc){return fbDb.collection('trips').doc(currentTripId).colle
 function fbSetTrip(t){ /* 只更新編輯過的欄位（舊版 .set() 會洗掉 settlementDone、封存等欄位） */
  return fbDb.collection('trips').doc(t.id).update({title:t.title,startDate:t.startDate,endDate:t.endDate,cover:t.cover,destination:t.destination||''});}
 function createTrip(title,start,end,cover){if(mode==='firebase'){var ref=fbDb.collection('trips').doc();
-  return ref.set({title:title,startDate:start,endDate:end,cover:cover,destination:'',ownerUid:user.uid,createdBy:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+  return ref.set({title:title,startDate:start,endDate:end,cover:cover,destination:'',ownerUid:user.uid,createdBy:user.uid,memberUids:[user.uid],createdAt:firebase.firestore.FieldValue.serverTimestamp()})
   .then(function(){return ref.collection('members').doc(user.uid).set({uid:user.uid,email:user.email,role:'owner',joinedAt:firebase.firestore.FieldValue.serverTimestamp()});});}
  var t={id:uid(),title:title,startDate:start,endDate:end,cover:cover,destination:'',itinerary:[],expenses:[],members:[{email:user?user.email:'',role:'owner'}],dayMeta:{},fxRecords:[],archived:false};
  demo.trips.unshift(t);saveDemo();logActivity('建立行程「'+title+'」',t.id);return Promise.resolve();}
@@ -1368,7 +1371,7 @@ function renderMembers(){var t=currentTripId?getTrip(currentTripId):null;var el=
    $('pendingInvites').innerHTML=inv.length?'<p class="muted">待確認邀請：</p>'+inv.map(function(x){return '<p class="muted">· '+esc(x.email)+' — '+esc(x.role)+'</p>'}).join(''):'';
    var mine=inv.find(function(x){return x.email===myEmail});
    $('joinBox').classList.toggle('hidden',!mine);
-   $('joinBtn').onclick=function(){if(!mine)return;fbDb.collection('trips').doc(t.id).collection('members').doc(user.uid).set({uid:user.uid,email:user.email,role:mine.role,joinedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){return fbDb.collection('trips').doc(t.id).collection('invites').doc(mine.id).update({status:'accepted'});}).then(function(){alert('已加入，角色：'+mine.role);renderMembers();});};
+   $('joinBtn').onclick=function(){if(!mine)return;fbDb.collection('trips').doc(t.id).collection('members').doc(user.uid).set({uid:user.uid,email:user.email,role:mine.role,joinedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){return fbDb.collection('trips').doc(t.id).update({memberUids:firebase.firestore.FieldValue.arrayUnion(user.uid)});}).then(function(){return fbDb.collection('trips').doc(t.id).collection('invites').doc(mine.id).update({status:'accepted'});}).then(function(){alert('已加入，角色：'+mine.role);renderMembers();});};
  }).catch(function(){});}
  else{$('pendingInvites').innerHTML='';$('joinBox').classList.add('hidden');}}
 $('inviteBtn').onclick=function(){var t=currentTripId?getTrip(currentTripId):null;if(!t){alert('請先在「我的行程」點進一個行程。');return}
