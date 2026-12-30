@@ -10,26 +10,27 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#0b1026;--bg2:#141b3d;--card:#1a2247;--card2:#232c5a;--text:#f2f3ff;--muted:#aab0d6;--accent:#8fb8ff;--accent2:#c9b8ff;--yellow:#ffd97a;--line:#2e3766;--danger:#ff7a7a;--ok:#7ddba3}
+:root{--bg:#0b1026;--bg2:#141f3d;--card:#141f3d;--card2:#1a2749;--text:#eef2ff;--muted:#9aa8c7;--accent:#b9cdf5;--accent2:#c9b8ff;--yellow:#e8d9a8;--line:#2a3860;--danger:#f2a0a0;--ok:#7fd1c0;--on-accent:#16224a}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:var(--accent)}
 button{font-family:inherit;cursor:pointer}
-input,select,textarea{font-family:inherit;background:#0f1533;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;max-width:100%}
+input,select,textarea{font-family:inherit;background:#101a36;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;max-width:100%}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 input[type=file]{padding:6px}
 input[type=checkbox]{width:auto}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
-.btn{background:var(--accent);color:#0b1026;border:0;border-radius:999px;padding:12px 20px;font-weight:700;width:100%}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:12px 20px;font-weight:700;width:100%}
 .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line);width:auto;padding:8px 14px}
-.btn.small{width:auto;padding:7px 12px;font-size:13px}
-.btn.danger{background:transparent;color:var(--danger);border:1px solid #5a2b2b}
+.btn-sm{width:auto;padding:7px 12px;font-size:13px}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid #5e2a3a}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 150px}
 /* 登入頁：自己的深藍星空設計，非複製參考站 */
-.login-hero{position:relative;overflow:hidden;border-radius:0 0 32px 32px;background:radial-gradient(600px 300px at 80% 0%,#3a2a6e 0%,transparent 60%),radial-gradient(500px 260px at 10% 20%,#1d3a6e 0%,transparent 60%),linear-gradient(180deg,#0b1026,#141b3d);padding:56px 20px 28px;text-align:center}
+.login-hero{position:relative;overflow:hidden;border-radius:0 0 32px 32px;background:radial-gradient(600px 300px at 80% 0%,#3a2a6e 0%,transparent 60%),radial-gradient(500px 260px at 10% 20%,#1d3a6e 0%,transparent 60%),linear-gradient(180deg,#0b1026,#141f3d);padding:56px 20px 28px;text-align:center}
 .login-hero:before{content:"✦　·　✧　·　✦　·　✧";position:absolute;top:14px;left:0;right:0;color:#ffffff88;letter-spacing:8px;font-size:12px}
-.sun{width:54px;height:54px;border-radius:50%;background:var(--yellow);margin:0 auto 14px;box-shadow:0 0 40px #ffd97a88}
+.sun{width:54px;height:54px;border-radius:50%;background:var(--yellow);margin:0 auto 14px;box-shadow:0 0 40px #e8d9a888}
 h1{font-family:Georgia,serif;font-size:34px;margin:8px 0 4px}
 .sub{color:var(--muted);margin:0 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
@@ -49,7 +50,7 @@ header b{font-size:18px}
 .row>*{flex:1;min-width:0}
 .bar-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
 .bar-row span:first-child{width:64px;flex:none}
-.bar{height:12px;background:#0f1533;border-radius:999px;flex:1;overflow:hidden}
+.bar{height:12px;background:#101a36;border-radius:999px;flex:1;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 #map{height:280px;border-radius:16px;margin-top:12px;background:#223}
 .map-wrap{position:relative}
@@ -57,9 +58,9 @@ header b{font-size:18px}
 .map-wrap .leaflet-control-attribution{margin-top:48px}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--accent)}
-pre{background:#0f1533;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+pre{background:#101a36;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .hidden{display:none!important}
-.demo-code{font-size:28px;letter-spacing:6px;text-align:center;font-weight:800;background:#0f1533;border:1px dashed var(--yellow);border-radius:12px;padding:12px;margin:12px 0}
+.demo-code{font-size:28px;letter-spacing:6px;text-align:center;font-weight:800;background:#101a36;border:1px dashed var(--yellow);border-radius:12px;padding:12px;margin:12px 0}
 footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;width:auto}
@@ -79,7 +80,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
 .ex-row .ex-sub{font-size:12px;color:var(--muted);line-height:1.6}
 #placePreview{height:180px;border-radius:16px;margin-top:12px;background:#223}
 /* ===== v3：底部導覽 ===== */
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#141b3df2;border-top:1px solid var(--line);backdrop-filter:blur(8px);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#141f3df2;border-top:1px solid var(--line);backdrop-filter:blur(8px);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 0 8px;font-size:12px}
 .bottomnav button.on{color:var(--accent);font-weight:700}
 .bottomnav button .ic{display:block;font-size:20px;line-height:1.2}
@@ -111,7 +112,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
 .seg-map{height:150px;border-radius:12px;background:#223}
 .seg-text{font-size:13px;color:var(--muted);line-height:1.7;margin-top:8px}
 .seg-text b{color:var(--text)}
-.progress{height:10px;background:#0f1533;border-radius:999px;overflow:hidden;flex:1}
+.progress{height:10px;background:#101a36;border-radius:999px;overflow:hidden;flex:1}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .pin-num{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#0b1026;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .thumb{width:100%;border-radius:12px;margin-top:8px}
@@ -204,10 +205,10 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
       <div class="row" style="margin-top:8px"><input id="editStart" type="date"><input id="editEnd" type="date"></div>
       <label>目的地 <input id="editDest" placeholder="例如：阿里山"></label>
       <div style="height:10px"></div>
-      <button class="btn small" id="saveTripBtn">儲存行程</button>
-      <button class="btn small secondary" id="tripSettingsBtn" type="button">行程設定</button>
-      <button class="btn small secondary" id="membersBtn" type="button">成員</button>
-      <button class="btn small danger" id="deleteTripBtn">刪除此行程</button>
+      <button class="btn btn-sm" id="saveTripBtn">儲存行程</button>
+      <button class="btn btn-sm secondary" id="tripSettingsBtn" type="button">行程設定</button>
+      <button class="btn btn-sm secondary" id="membersBtn" type="button">成員</button>
+      <button class="btn btn-sm danger" id="deleteTripBtn">刪除此行程</button>
     </div>
 
     <div class="card"><h3 style="margin-top:0">每日行程表</h3>
@@ -342,12 +343,12 @@ trips/{tripId}/expenses/{expenseId}
     <label>日期 <input id="itDate" type="date"></label>
     <div class="row"><label>開始時間 <input id="itTime" type="time"></label><label>結束時間 <input id="itEndTime" type="time"></label></div>
     <label>搜尋地點（輸入店家或景點名稱，點搜尋後選一個加入）
-      <div class="row"><input id="itSearch" placeholder="例如：花磚博物館"><button class="btn small" id="itSearchBtn" type="button" style="flex:none">搜尋</button></div>
+      <div class="row"><input id="itSearch" placeholder="例如：花磚博物館"><button class="btn btn-sm" id="itSearchBtn" type="button" style="flex:none">搜尋</button></div>
     </label>
     <div id="searchResults"></div>
     <div id="placePreviewWrap" class="hidden">
       <div id="placePreview"></div>
-      <p class="muted">位置：<span id="placePos">—</span> <button class="btn small secondary" id="clearPosBtn" type="button">× 清除位置</button></p>
+      <p class="muted">位置：<span id="placePos">—</span> <button class="btn btn-sm secondary" id="clearPosBtn" type="button">× 清除位置</button></p>
       <p class="small">搜尋：Nominatim / © OpenStreetMap contributors</p>
     </div>
     <label>或貼 Google 地圖連結 <input id="itGmapLink" placeholder="貼上 Google 地圖連結，自動帶入位置與名稱"></label>
@@ -364,7 +365,7 @@ trips/{tripId}/expenses/{expenseId}
     <div id="itPhotoPreview"></div>
     <label>候選店家（可多筆，名稱＋連結）</label>
     <div id="itCandidates"></div>
-    <button class="btn small secondary" id="itCandAddBtn" type="button">＋ 新增候選店家</button>
+    <button class="btn btn-sm secondary" id="itCandAddBtn" type="button">＋ 新增候選店家</button>
     <div style="height:14px"></div>
     <button class="btn" id="saveItBtn">加入行程項目</button>
     <button class="btn secondary" data-close="itSheet" type="button" style="margin-top:8px">取消</button>
@@ -385,8 +386,8 @@ trips/{tripId}/expenses/{expenseId}
     <div class="chips" id="paidByChips"></div>
     <div id="paidByAmounts"></div>
     <p class="muted" id="paidBySummary"></p>
-    <button class="btn small secondary" id="paidAllBtn" type="button">一人全付（全部算給第一位已選成員）</button>
-    <button class="btn small secondary" id="clearPaidCustomBtn" type="button">清除自訂金額，回到灰字平分</button>
+    <button class="btn btn-sm secondary" id="paidAllBtn" type="button">一人全付（全部算給第一位已選成員）</button>
+    <button class="btn btn-sm secondary" id="clearPaidCustomBtn" type="button">清除自訂金額，回到灰字平分</button>
     <div style="margin-top:14px"><b>如何分</b></div>
     <div class="chips" id="splitModeChips">
       <button class="chip on" data-mode="equal" type="button">均分</button>
@@ -402,7 +403,7 @@ trips/{tripId}/expenses/{expenseId}
     <div style="height:14px"></div>
     <button class="btn" id="addExBtn">記一筆花費</button>
     <button class="btn secondary" data-close="exSheet" type="button" style="margin-top:8px">取消</button>
-    <button class="btn small secondary hidden" id="cancelEditExBtn" type="button" style="margin-top:8px">取消編輯</button>
+    <button class="btn btn-sm secondary hidden" id="cancelEditExBtn" type="button" style="margin-top:8px">取消編輯</button>
   </div>
 </div>
 
@@ -452,7 +453,7 @@ trips/{tripId}/expenses/{expenseId}
   <div class="sheet-body">
     <div class="warn">刪除後將一併移除每天的行程與相關資料，且<b>無法復原</b>，請確認。</div>
     <div style="height:16px"></div>
-    <button class="btn danger" id="confirmDeleteBtn" style="background:#7a2b2b;color:#ffd9d9">永久刪除</button>
+    <button class="btn danger" id="confirmDeleteBtn" style="background:#b03a4b;color:#fff">永久刪除</button>
     <button class="btn secondary" data-close="deleteSheet" type="button" style="margin-top:8px">取消</button>
   </div>
 </div>
@@ -532,10 +533,16 @@ var TRANSPORTS={
  other:{label:'其他',color:'#9aa8c7'}};
 var CAT_COLORS={'交通':'#b9cdf5','景點':'#7fd1c0','餐食':'#f2c14e','住宿':'#c5a8e8','購物':'#f2a0c0','門票':'#b5d97f','其他':'#9aa8c7'};
 var THEMES=[
- {name:'深藍',css:'linear-gradient(135deg,#2a3566,#3a2a6e)'},
- {name:'海綠',css:'linear-gradient(135deg,#1d5a4a,#2a7a6e)'},
- {name:'夕陽',css:'linear-gradient(135deg,#7a3a2a,#b06a2a)'},
- {name:'櫻粉',css:'linear-gradient(135deg,#6e2a4a,#8a4a6e)'}];
+ {name:'夜空藍',css:'linear-gradient(135deg,#2a3566,#3a2a6e)',dark:true},
+ {name:'晨曦粉',css:'linear-gradient(135deg,#fbeef2,#eec3d2)',dark:false},
+ {name:'森林綠',css:'linear-gradient(135deg,#1d5a4a,#2a7a6e)',dark:true},
+ {name:'沙丘金',css:'linear-gradient(135deg,#f2d492,#d9a441)',dark:false},
+ {name:'海洋青',css:'linear-gradient(135deg,#14586b,#1e6e80)',dark:true},
+ {name:'櫻花粉',css:'linear-gradient(135deg,#6e2a4a,#8a4a6e)',dark:true},
+ {name:'薄荷綠',css:'linear-gradient(135deg,#cdeee2,#8fd1c0)',dark:false},
+ {name:'晴空藍',css:'linear-gradient(135deg,#cfe4fb,#9cc3f0)',dark:false},
+ {name:'夕陽橘',css:'linear-gradient(135deg,#7a3a2a,#b06a2a)',dark:true},
+ {name:'薰衣草',css:'linear-gradient(135deg,#e2d9f6,#c3aef0)',dark:false}];
 function sampleData(){return {trips:[{id:'sample-alishan',title:'阿里山三天兩夜',startDate:'2026-12-25',endDate:'2026-12-27',cover:'#5a7bd6',destination:'阿里山',isSample:true,theme:THEMES[0].css,
  dayMeta:{'2026-12-26':{weather:'晴，12°C',stay:'知遇（竹崎中和村）',diary:''}},
  itinerary:[
@@ -813,7 +820,7 @@ function renderMap(t){
  var all=sortItinerary(t);
  var unlocated=all.filter(function(x){return x.lat==null||x.lng==null});
  $('placeList').innerHTML=(pts.length?'<p class="muted">地點列表：</p>'+pts.map(function(x){return '<p class="muted">· '+esc(x.place)+' — '+x.lat+', '+x.lng+'</p>'}).join(''):'<p class="muted">尚無含經緯度的地點，請在行程項目填入緯度／經度。</p>')+
-  (unlocated.length?'<p class="muted" style="margin-top:10px">尚未設定位置：</p>'+unlocated.map(function(x){return '<p class="muted">· '+esc(x.place)+' <button class="btn small secondary" data-locate="'+esc(x.id)+'" type="button">設定位置</button></p>'}).join(''):'');
+  (unlocated.length?'<p class="muted" style="margin-top:10px">尚未設定位置：</p>'+unlocated.map(function(x){return '<p class="muted">· '+esc(x.place)+' <button class="btn btn-sm secondary" data-locate="'+esc(x.id)+'" type="button">設定位置</button></p>'}).join(''):'');
  $('placeList').querySelectorAll('[data-locate]').forEach(function(b){b.onclick=function(){openItSheet(b.getAttribute('data-locate'));};});
  /* 圖例 */
  $('routeLegend').innerHTML='<p class="small">路線圖例：</p>'+Object.keys(TRANSPORTS).filter(function(k){return k}).map(function(k){var tr=TRANSPORTS[k];
@@ -887,6 +894,8 @@ function renderDetail(){var t=getTrip(currentTripId);if(!t)return;
  $('detailTitle').textContent=t.title;
  $('detailMeta').textContent=(t.startDate||'')+' ～ '+(t.endDate||'')+(t.destination?' · '+esc(t.destination):'')+(t.isSample?' · 範例資料，可刪除':'')+(t.archived?' · 已封存（唯讀）':'');
  $('detailHero').style.background=t.theme||THEMES[0].css;
+ var heroTh=THEMES.filter(function(x){return x.css===(t.theme||THEMES[0].css)})[0]||THEMES[0];
+ $('detailHero').style.color=heroTh.dark?'':'#16224a';
  $('editTitle').value=t.title;$('editCover').value=t.cover||'#8fb8ff';$('editStart').value=t.startDate||'';$('editEnd').value=t.endDate||'';$('editDest').value=t.destination||'';
  renderDayFilter(t);renderItinerary(t);renderExpenses(t);renderMap(t);}
 function renderDayFilter(t){var days=tripDates(t);
@@ -910,7 +919,7 @@ function renderItinerary(t){
   html+='<div class="row" style="margin-bottom:6px"><div class="progress"><i style="width:'+(items.length?Math.round(doneN/items.length*100):0)+'%"></i></div></div>';
   html+='<div class="row"><label style="margin:0">天氣 <input data-daymeta="weather" data-date="'+esc(date)+'" value="'+esc(dm.weather||'')+'" placeholder="例如：晴，12°C"></label><label style="margin:0">住宿 <input data-daymeta="stay" data-date="'+esc(date)+'" value="'+esc(dm.stay||'')+'" placeholder="例如：知遇"></label></div>';
   items.forEach(function(x,i){html+=itCardHtml(t,x);});
-  html+='<div class="row" style="margin-top:8px"><button class="btn small secondary" data-import-day="'+esc(date)+'" type="button">一鍵匯入（從願望清單／其他行程）</button><button class="btn small secondary" data-diary-day="'+esc(date)+'" type="button">旅遊日記</button></div>';
+  html+='<div class="row" style="margin-top:8px"><button class="btn btn-sm secondary" data-import-day="'+esc(date)+'" type="button">一鍵匯入（從願望清單／其他行程）</button><button class="btn btn-sm secondary" data-diary-day="'+esc(date)+'" type="button">旅遊日記</button></div>';
   html+='<div class="hidden" data-diary-box="'+esc(date)+'"><label>旅遊日記 — '+esc(date)+'<textarea data-diary="'+esc(date)+'" rows="3" placeholder="寫下今天的心情與回憶…">'+esc(dm.diary||'')+'</textarea></label></div>';
   /* 段間小地圖與交通 */
   html+='';});
@@ -939,7 +948,7 @@ function itCardHtml(t,x){
  +(x.photo?'<img class="thumb" src="'+esc(x.photo)+'" alt="照片">':'')
  +'</div>'
  +'<span class="drag-handle" data-handle="'+esc(x.id)+'" tabindex="0" title="拖曳調整順序（可用方向鍵移動）">≡</span></div>'
- +'<div class="it-foot"><button class="btn small" data-itedit="'+esc(x.id)+'" type="button">編輯</button><button class="btn small danger" data-itdel="'+esc(x.id)+'" type="button">刪除</button></div></div>';}
+ +'<div class="it-foot"><button class="btn btn-sm" data-itedit="'+esc(x.id)+'" type="button">編輯</button><button class="btn btn-sm danger" data-itdel="'+esc(x.id)+'" type="button">刪除</button></div></div>';}
 function bindItCards(t){
  var list=$('itineraryList');
  list.querySelectorAll('[data-done]').forEach(function(cb){cb.onchange=function(){var x=(t.itinerary||[]).find(function(i){return i.id===cb.getAttribute('data-done')});if(!x)return;x.done=cb.checked;persistItItem(t,x);renderItinerary(t);};});
@@ -1054,7 +1063,7 @@ function renderSegments(t){
   var cardB=document.querySelector('[data-itcard="'+b.id+'"]');if(!cardB)continue;
   var seg=document.createElement('div');seg.className='seg';seg.setAttribute('data-seg',b.id);
   seg.innerHTML='<div class="seg-map" id="segmap-'+esc(b.id)+'"></div><div class="seg-text" id="segtext-'+esc(b.id)+'">直線 · 路線載入中…</div>'
-   +'<div class="row" style="margin-top:8px"><button class="btn small secondary" data-leg="'+esc(b.id)+'" type="button">交通時間</button><span id="seg-gmap-'+esc(b.id)+'"></span></div>';
+   +'<div class="row" style="margin-top:8px"><button class="btn btn-sm secondary" data-leg="'+esc(b.id)+'" type="button">交通時間</button><span id="seg-gmap-'+esc(b.id)+'"></span></div>';
   cardB.parentNode.insertBefore(seg,cardB);
   (function(a,b,seg){var txt=$('segtext-'+b.id);
    var gm=$('seg-gmap-'+b.id);
@@ -1122,12 +1131,12 @@ function openItSheet(id){var t=getTrip(currentTripId);if(!t)return;
  itCandidates=(x&&x.candidates)?x.candidates.map(function(c){return {name:c.name,link:c.link||''}}):[];
  renderItCandidates();
  openSheet('itSheet');}
-function renderItPhotoPreview(){$('itPhotoPreview').innerHTML=itPhotoData?'<img class="thumb" src="'+esc(itPhotoData)+'" alt="照片"><button class="btn small secondary" id="itPhotoRemoveBtn" type="button">移除照片</button>':'';
+function renderItPhotoPreview(){$('itPhotoPreview').innerHTML=itPhotoData?'<img class="thumb" src="'+esc(itPhotoData)+'" alt="照片"><button class="btn btn-sm secondary" id="itPhotoRemoveBtn" type="button">移除照片</button>':'';
  var b=$('itPhotoRemoveBtn');if(b)b.onclick=function(){itPhotoData=null;renderItPhotoPreview();};}
 $('itPhoto').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
  downscaleImage(f,800,function(url){itPhotoData=url;renderItPhotoPreview();});};
 function renderItCandidates(){$('itCandidates').innerHTML=itCandidates.map(function(c,i){
- return '<div class="row" style="margin-bottom:6px"><input data-cand-name="'+i+'" value="'+esc(c.name)+'" placeholder="店家名稱"><input data-cand-link="'+i+'" value="'+esc(c.link)+'" placeholder="連結（可留空）"><button class="btn small danger" data-cand-del="'+i+'" type="button" style="flex:none">刪除</button></div>'}).join('');
+ return '<div class="row" style="margin-bottom:6px"><input data-cand-name="'+i+'" value="'+esc(c.name)+'" placeholder="店家名稱"><input data-cand-link="'+i+'" value="'+esc(c.link)+'" placeholder="連結（可留空）"><button class="btn btn-sm danger" data-cand-del="'+i+'" type="button" style="flex:none">刪除</button></div>'}).join('');
  $('itCandidates').querySelectorAll('[data-cand-name]').forEach(function(inp){inp.oninput=function(){itCandidates[Number(inp.getAttribute('data-cand-name'))].name=inp.value};});
  $('itCandidates').querySelectorAll('[data-cand-link]').forEach(function(inp){inp.oninput=function(){itCandidates[Number(inp.getAttribute('data-cand-link'))].link=inp.value};});
  $('itCandidates').querySelectorAll('[data-cand-del]').forEach(function(b){b.onclick=function(){itCandidates.splice(Number(b.getAttribute('data-cand-del')),1);renderItCandidates();};});}
@@ -1185,7 +1194,7 @@ function resetExpenseForm(t){editingExpenseId=null;$('addExBtn').textContent='�
  members.forEach(function(m){exSplitShares[m.key]=1;exSplitAmounts[m.key]=null});
  document.querySelectorAll('#splitModeChips .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-mode')==='equal')});
  renderExpenseFormUI();}
-function renderExReceiptPreview(){$('exReceiptPreview').innerHTML=exReceiptData?'<img class="thumb" src="'+esc(exReceiptData)+'" alt="收據照片"><button class="btn small secondary" id="exReceiptRemoveBtn" type="button">移除收據照片</button>':'';
+function renderExReceiptPreview(){$('exReceiptPreview').innerHTML=exReceiptData?'<img class="thumb" src="'+esc(exReceiptData)+'" alt="收據照片"><button class="btn btn-sm secondary" id="exReceiptRemoveBtn" type="button">移除收據照片</button>':'';
  var b=$('exReceiptRemoveBtn');if(b)b.onclick=function(){exReceiptData=null;renderExReceiptPreview();};}
 $('exReceipt').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
  downscaleImage(f,1200,function(url){exReceiptData=url;renderExReceiptPreview();});};
@@ -1295,7 +1304,7 @@ function expenseRowHtml(t,x){
  var n=normalizeExpense(x,t);var sh=computeShares(x,t);
  var paidTxt=n.paidBy.map(function(p){return shortLabel(p.key)+' 先付 '+esc(x.currency)+' '+Number(p.amount).toLocaleString()}).join('、');
  var shareTxt=sh.length&&sh.every(function(s){return s.amount===sh[0].amount})?('每人 '+esc(x.currency)+' '+Number(sh[0].amount).toLocaleString()):sh.map(function(s){return shortLabel(s.key)+' '+esc(x.currency)+' '+Number(s.amount).toLocaleString()}).join('、');
- return '<div class="ex-row"><div class="row"><span>'+esc(x.date||'')+' · <b>'+esc(x.item)+'</b>（'+esc(x.category)+'）'+Number(x.amount).toLocaleString()+' '+esc(x.currency)+(x.taxRefund?' <span class="badge">退稅</span>':'')+'</span><button class="btn small" data-exedit="'+esc(x.id)+'">編輯</button><button class="btn small danger" data-ex="'+esc(x.id)+'">刪除</button></div><div class="ex-sub">'+esc(paidTxt)+'<br>分攤：'+esc(shareTxt)+(x.note?'<br>備註：'+esc(x.note):'')+(x.receiptText?'<br>收據文字：'+esc(x.receiptText):'')+(x.receiptPhoto?'<br><a href="'+esc(x.receiptPhoto)+'" target="_blank" rel="noopener">查看收據照片</a>':'')+'</div></div>';}
+ return '<div class="ex-row"><div class="row"><span>'+esc(x.date||'')+' · <b>'+esc(x.item)+'</b>（'+esc(x.category)+'）'+Number(x.amount).toLocaleString()+' '+esc(x.currency)+(x.taxRefund?' <span class="badge">退稅</span>':'')+'</span><button class="btn btn-sm" data-exedit="'+esc(x.id)+'">編輯</button><button class="btn btn-sm danger" data-ex="'+esc(x.id)+'">刪除</button></div><div class="ex-sub">'+esc(paidTxt)+'<br>分攤：'+esc(shareTxt)+(x.note?'<br>備註：'+esc(x.note):'')+(x.receiptText?'<br>收據文字：'+esc(x.receiptText):'')+(x.receiptPhoto?'<br><a href="'+esc(x.receiptPhoto)+'" target="_blank" rel="noopener">查看收據照片</a>':'')+'</div></div>';}
 function bindExpenseRows(t,el){
  el.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-ex');
    if(!canEditNow(t)){alert(tripReadOnly(t)?'此行程已封存，唯讀。':'你的角色沒有編輯權限。');return}
@@ -1335,9 +1344,9 @@ function renderExpOverview(t){
  }
  /* 外幣現金換匯紀錄 */
  var fx=t.fxRecords||[];
- html+='<h4 style="margin:16px 0 6px">外幣現金換匯紀錄</h4>'+(fx.length?fx.map(function(f,i){return '<p class="muted">· '+esc(f.currency)+' '+Number(f.amount).toLocaleString()+'（匯率 '+esc(f.rate||'—')+'）'+(f.note?' — '+esc(f.note):'')+' <button class="btn small danger" data-fxdel="'+i+'" type="button">刪除</button></p>'}).join(''):'<p class="muted">尚無換匯紀錄。</p>')
+ html+='<h4 style="margin:16px 0 6px">外幣現金換匯紀錄</h4>'+(fx.length?fx.map(function(f,i){return '<p class="muted">· '+esc(f.currency)+' '+Number(f.amount).toLocaleString()+'（匯率 '+esc(f.rate||'—')+'）'+(f.note?' — '+esc(f.note):'')+' <button class="btn btn-sm danger" data-fxdel="'+i+'" type="button">刪除</button></p>'}).join(''):'<p class="muted">尚無換匯紀錄。</p>')
   +'<div class="row"><input id="fxCur" placeholder="幣別，如 JPY" style="max-width:110px"><input id="fxAmt" type="number" placeholder="金額"><input id="fxRate" placeholder="匯率，如 0.21"></div>'
-  +'<div style="height:8px"></div><button class="btn small secondary" id="fxAddBtn" type="button">新增換匯紀錄</button>';
+  +'<div style="height:8px"></div><button class="btn btn-sm secondary" id="fxAddBtn" type="button">新增換匯紀錄</button>';
  $('expOverview').innerHTML=html;
  $('overviewScope').onchange=function(){overviewScope=$('overviewScope').value;renderExpOverview(t);};
  $('expOverview').querySelectorAll('[data-fxdel]').forEach(function(b){b.onclick=function(){t.fxRecords.splice(Number(b.getAttribute('data-fxdel')),1);
@@ -1354,7 +1363,7 @@ function renderExpDetail(t){var ex=(t.expenses||[]).slice().sort(function(a,b){r
  bindExpenseRows(t,$('expDetail'));}
 function renderExpTax(t){var ex=(t.expenses||[]).filter(function(x){return x.taxRefund});
  if(!ex.length){$('expTax').innerHTML='<p class="muted">沒有標記為退稅收據的花費。在花費表單勾選「這是退稅收據」就會出現在這裡。</p>';return}
- $('expTax').innerHTML=ex.map(function(x){return '<div class="ex-row"><div class="row"><span>'+esc(x.date||'')+' · <b>'+esc(x.item)+'</b> '+Number(x.amount).toLocaleString()+' '+esc(x.currency)+(x.taxRefundDone?' ✓ 退稅完成':'')+'</span><button class="btn small '+(x.taxRefundDone?'done':'')+'" data-taxdone="'+esc(x.id)+'" type="button">'+(x.taxRefundDone?'退稅完成 ✓（點按取消）':'標記退稅完成')+'</button></div><div class="ex-sub">'+(x.receiptPhoto?'<a href="'+esc(x.receiptPhoto)+'" target="_blank" rel="noopener">查看收據照片</a>（封存時保留到退稅完成）':x.receiptText?('收據文字：'+esc(x.receiptText)):'無收據照片')+'</div></div>'}).join('');
+ $('expTax').innerHTML=ex.map(function(x){return '<div class="ex-row"><div class="row"><span>'+esc(x.date||'')+' · <b>'+esc(x.item)+'</b> '+Number(x.amount).toLocaleString()+' '+esc(x.currency)+(x.taxRefundDone?' ✓ 退稅完成':'')+'</span><button class="btn btn-sm '+(x.taxRefundDone?'done':'')+'" data-taxdone="'+esc(x.id)+'" type="button">'+(x.taxRefundDone?'退稅完成 ✓（點按取消）':'標記退稅完成')+'</button></div><div class="ex-sub">'+(x.receiptPhoto?'<a href="'+esc(x.receiptPhoto)+'" target="_blank" rel="noopener">查看收據照片</a>（封存時保留到退稅完成）':x.receiptText?('收據文字：'+esc(x.receiptText)):'無收據照片')+'</div></div>'}).join('');
  $('expTax').querySelectorAll('[data-taxdone]').forEach(function(b){b.onclick=function(){var x=(t.expenses||[]).find(function(e){return e.id===b.getAttribute('data-taxdone')});if(!x)return;
   x.taxRefundDone=!x.taxRefundDone;
   if(mode==='firebase'){fbDb.collection('trips').doc(t.id).collection('expenses').doc(x.id).update({taxRefundDone:x.taxRefundDone});}
@@ -1368,10 +1377,10 @@ function renderSettlementTab(t){var el=$('expSettle');
   var doneCount=s.transfers.filter(function(tr){return isTransferDone(t,cur,tr.from,tr.to)}).length;
   var allDone=s.transfers.length===0||doneCount===s.transfers.length;
   var trTxt=s.transfers.length?s.transfers.map(function(tr){var done=isTransferDone(t,cur,tr.from,tr.to);
-   return '<div class="amt-row"><span>'+esc(shortLabel(tr.from))+' 付給 '+esc(shortLabel(tr.to))+' '+esc(cur)+' '+Number(tr.amount).toLocaleString()+(done?' ✓ 已付':'')+'</span><button class="btn small '+(done?'done':'')+'" data-settle="'+esc(cur)+'|'+esc(tr.from)+'|'+esc(tr.to)+'" type="button">'+(done?'已付 ✓（點按取消）':'標記已付')+'</button></div>'}).join(''):'<p class="muted">此幣別無需轉帳。</p>';
+   return '<div class="amt-row"><span>'+esc(shortLabel(tr.from))+' 付給 '+esc(shortLabel(tr.to))+' '+esc(cur)+' '+Number(tr.amount).toLocaleString()+(done?' ✓ 已付':'')+'</span><button class="btn btn-sm '+(done?'done':'')+'" data-settle="'+esc(cur)+'|'+esc(tr.from)+'|'+esc(tr.to)+'" type="button">'+(done?'已付 ✓（點按取消）':'標記已付')+'</button></div>'}).join(''):'<p class="muted">此幣別無需轉帳。</p>';
   return '<div style="margin-bottom:18px"><h4 style="margin:8px 0">'+esc(cur)+' 結算</h4><p class="muted" style="font-size:13px;line-height:1.7">'+balTxt+'</p>'+trTxt+
    (allDone?'<div class="settle-ok" style="margin-top:8px">全部結清 ✓</div>':'')+
-   (s.transfers.length?'<button class="btn small secondary" data-reset-settle="'+esc(cur)+'" type="button" style="margin-top:8px">重設此幣別結清紀錄</button>':'')+'</div>'}).join('');
+   (s.transfers.length?'<button class="btn btn-sm secondary" data-reset-settle="'+esc(cur)+'" type="button" style="margin-top:8px">重設此幣別結清紀錄</button>':'')+'</div>'}).join('');
  el.querySelectorAll('[data-settle]').forEach(function(b){b.onclick=function(){var p=b.getAttribute('data-settle').split('|');var cur=p[0],from=p[1],to=p[2];
   t.settlementDone=t.settlementDone||{};var arr=t.settlementDone[cur]||[];var key=from+'|'+to;
   var i=arr.indexOf(key);if(i>=0)arr.splice(i,1);else arr.push(key);t.settlementDone[cur]=arr;saveTripMeta(t);renderSettlementTab(t);};});
@@ -1414,7 +1423,7 @@ function saveWishes(w){
   return;}
  saveWishesLocal(w);}
 function renderWishes(){var ws=getWishes();var el=$('wishList');
- el.innerHTML=ws.length?ws.map(function(w){return '<div class="wish-row '+(w.done?'done':'')+'"><input type="checkbox" data-wish-done="'+esc(w.id)+'" '+(w.done?'checked':'')+' style="margin-top:4px"><div style="flex:1;min-width:0"><div class="wish-title"><b>'+esc(w.title)+'</b></div>'+(w.note?'<div class="small">'+esc(w.note)+'</div>':'')+(w.link?'<div class="small"><a href="'+esc(w.link)+'" target="_blank" rel="noopener">相關連結</a></div>':'')+'</div><button class="btn small danger" data-wish-del="'+esc(w.id)+'" type="button">刪除</button></div>'}).join(''):'<p class="muted">還沒有願望，先記下一個想去的地方吧。</p>';
+ el.innerHTML=ws.length?ws.map(function(w){return '<div class="wish-row '+(w.done?'done':'')+'"><input type="checkbox" data-wish-done="'+esc(w.id)+'" '+(w.done?'checked':'')+' style="margin-top:4px"><div style="flex:1;min-width:0"><div class="wish-title"><b>'+esc(w.title)+'</b></div>'+(w.note?'<div class="small">'+esc(w.note)+'</div>':'')+(w.link?'<div class="small"><a href="'+esc(w.link)+'" target="_blank" rel="noopener">相關連結</a></div>':'')+'</div><button class="btn btn-sm danger" data-wish-del="'+esc(w.id)+'" type="button">刪除</button></div>'}).join(''):'<p class="muted">還沒有願望，先記下一個想去的地方吧。</p>';
  el.querySelectorAll('[data-wish-done]').forEach(function(cb){cb.onchange=function(){var ws2=getWishes();var w=ws2.find(function(x){return x.id===cb.getAttribute('data-wish-done')});if(w){w.done=cb.checked;saveWishes(ws2);} renderWishes();};});
  el.querySelectorAll('[data-wish-del]').forEach(function(b){b.onclick=function(){var ws2=getWishes().filter(function(x){return x.id!==b.getAttribute('data-wish-del')});saveWishes(ws2);renderWishes();};});}
 $('wishAddBtn').onclick=function(){var title=$('wishTitle').value.trim();if(!title){alert('請填寫想去的地方');return}
