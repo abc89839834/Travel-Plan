@@ -146,7 +146,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
     <div style="height:12px"></div>
     <button class="btn" id="sendCodeBtn">寄送驗證碼（演示）</button>
     <div id="demoCodeBox" class="hidden">
-      <div class="warn" style="margin-top:14px">⚠️ <b>演示驗證碼，不是真的認證。</b>只有允許名單內的 Email 能取得驗證碼；演示模式的角色控管不強制執行。請勿放真實敏感資料、請勿公開分享連結。</div>
+      <div class="warn" style="margin-top:14px">⚠️ <b>演示驗證碼，不是真的認證。</b>演示模式只存在本機、不上雲端，角色控管不強制執行。請勿放真實敏感資料、請勿公開分享連結。</div>
       <div class="demo-code" id="demoCode">------</div>
       <label for="codeInput">輸入上面顯示的驗證碼</label>
       <input id="codeInput" inputmode="numeric" placeholder="6 位數字">
@@ -154,12 +154,12 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
       <button class="btn" id="demoLoginBtn">用演示驗證碼登入</button>
     </div>
     <div id="firebaseLoginBox" class="hidden" style="margin-top:14px">
-      <div class="info">已填入 Firebase 設定。請使用 Google 帳號登入（只開放 Google 登入，不使用 Email 登入；僅允許名單內的帳號登入）。登入身分一律以 Firebase 驗證過的帳號為準。</div>
+      <div class="info">已填入 Firebase 設定。請使用 Google 帳號登入（只開放 Google 登入，不使用 Email 登入）。登入身分一律以 Firebase 驗證過的帳號為準；行程存取由 Firestore 規則把關。</div>
       <div style="height:12px"></div>
       <button class="btn" id="googleLoginBtn">使用 Google 登入</button>
       <p class="small" id="googleLoginStatus"></p>
     </div>
-    <p class="small" style="margin-top:14px">第一次使用？演示模式輸入 Email（僅限允許名單內的 Email），畫面會顯示驗證碼；Firebase 模式請點「使用 Google 登入」（僅限允許名單內的 Google 帳號）。登入或使用即表示你了解這是原型，角色控管須等 Firebase 接好才生效。</p>
+    <p class="small" style="margin-top:14px">第一次使用？演示模式輸入 Email，畫面會顯示驗證碼；Firebase 模式請點「使用 Google 登入」。登入或使用即表示你了解這是原型，角色控管須等 Firebase 接好才生效。</p>
     <details><summary>登入遇到問題？</summary><p class="muted">演示模式：驗證碼直接顯示在畫面，重新寄送會產生新的一組。Firebase 模式：只開放 Google 登入；手機上會跳轉到 Google 登入頁，完成後自動回到本頁；若被瀏覽器擋住彈出視窗，請允許本頁彈出視窗後再試。</p></details>
     <details><summary>想當成 App 用？</summary><p class="muted">iPhone 用 Safari「分享」→「加入主畫面」；Android 用 Chrome 選單 →「加到主畫面」。</p></details>
   </div>
@@ -173,7 +173,8 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
     <span class="small" id="userLine"></span>
   </header>
   <div class="info" id="syncBadge">同步狀態：—</div>
-  <div class="warn" id="demoWarn" style="margin-top:10px">⚠️ <b>演示模式：角色未強制執行。</b>成員的擁有者／可編輯／只能看只是顯示；演示登入已限允許名單內的 Email，但仍不是真的認證。接好 Firebase Auth 後，角色改以驗證過的 uid + Firestore members 文件為準。</div>
+  <div class="warn hidden" id="deniedWarn" style="margin-top:10px">⚠️ <b>此帳號不在允許名單內，無法讀取行程。</b>行程存取由 Firestore 規則把關，請用允許的 Google 帳號登入。<div style="height:8px"></div><button class="btn secondary" id="deniedLogoutBtn">登出並換帳號登入</button></div>
+  <div class="warn" id="demoWarn" style="margin-top:10px">⚠️ <b>演示模式：角色未強制執行。</b>成員的擁有者／可編輯／只能看只是顯示，資料只存在這台裝置、不上雲端。接好 Firebase Auth 後，角色改以驗證過的 uid + Firestore members 文件為準。</div>
 
   <!-- 首頁：歡迎區＋行程列表 -->
   <div id="viewHome">
@@ -492,10 +493,8 @@ trips/{tripId}/expenses/{expenseId}
 var LS_DATA='tripPlannerDemoDataV1', LS_CFG='tripPlannerFirebaseConfig';
 /* 內建 Firebase 設定（Couple-Test）：任何瀏覽器打開預設就是 Firebase 模式；localStorage 有存自訂設定時以自訂為準 */
 var DEFAULT_CFG={apiKey:'AIzaSyDVatJcPZBeEHWKCgggxRBpBYScUKkvk3k',authDomain:'couple-test-82db4.firebaseapp.com',projectId:'couple-test-82db4',storageBucket:'couple-test-82db4.firebasestorage.app',messagingSenderId:'71140942094',appId:'1:71140942094:web:7e16b6616a0398d6a8775f'};
-/* 登入允許名單：演示驗證碼與 Google 登入都只限這兩個 Email（與 Firestore 規則 tripPlans 條款同一組）。
-   程式讀不到規則檔，名單是寫死的；規則改了要手動同步這裡。比對時去空白、轉小寫。 */
-var ALLOWED_EMAILS=['redacted@example.invalid','redacted@example.invalid'];
-function isAllowedEmail(em){return ALLOWED_EMAILS.indexOf(String(em||'').trim().toLowerCase())>=0}
+/* 登入允許名單只在 Firestore 規則裡（firestore.rules 的 isAllowlisted()），網頁不再放 Email；
+   陌生帳號登入後讀取 Firestore 會被規則拒絕，App 會顯示權限被拒訊息並提供登出。 */
 var LS_ROUTE_CACHE='tripPlannerRouteCacheV1', LS_WISHES='tripPlannerWishesV1', LS_ACTIVITY='tripPlannerActivityV1', LS_ONBOARD='tripPlannerOnboardSeenV1';
 var VERSION='v3';
 var $=function(id){return document.getElementById(id)};
@@ -553,8 +552,8 @@ function loadWishes(){try{return JSON.parse(localStorage.getItem(LS_WISHES))||[]
 function saveWishesLocal(w){try{localStorage.setItem(LS_WISHES,JSON.stringify(w))}catch(e){}}
 function loadActivity(){try{return JSON.parse(localStorage.getItem(LS_ACTIVITY))||[]}catch(e){return[]}}
 function logActivity(text,tripId){var a=loadActivity();a.unshift({ts:new Date().toISOString(),tripId:tripId||currentTripId||'',text:text});if(a.length>200)a.length=200;try{localStorage.setItem(LS_ACTIVITY,JSON.stringify(a))}catch(e){}}
-function setSyncBadge(){var b=$('syncBadge');if(mode==='demo'){b.textContent='同步狀態：演示模式（localStorage，未同步雲端）';b.className='info';$('demoWarn').classList.remove('hidden')}
- else if(fbConnected){b.textContent='同步狀態：Firebase 已連線（Firestore 即時同步）';b.className='info';$('demoWarn').classList.add('hidden')}
+function setSyncBadge(){var b=$('syncBadge');if(mode==='demo'){b.textContent='同步狀態：演示模式（localStorage，未同步雲端）';b.className='info';$('demoWarn').classList.remove('hidden');$('deniedWarn').classList.add('hidden')}
+ else if(fbConnected){b.textContent='同步狀態：Firebase 已連線（Firestore 即時同步）';b.className='info';$('demoWarn').classList.add('hidden');$('deniedWarn').classList.add('hidden')}
  else{b.textContent='同步狀態：Firebase 未同步（離線或連線失敗，顯示本機資料）';b.className='warn';$('demoWarn').classList.remove('hidden')}}
 /* ===== 滿版表單開關 ===== */
 function openSheet(id){$(id).classList.remove('hidden');document.body.style.overflow='hidden'}
@@ -598,15 +597,14 @@ $('onboardNextBtn').onclick=function(){if(onboardStep<ONBOARD_STEPS.length-1){on
  else{try{localStorage.setItem(LS_ONBOARD,'1')}catch(e){} closeSheet('onboardSheet');}};
 /* ===== 演示登入 ===== */
 $('sendCodeBtn').onclick=function(){var em=$('email').value.trim();if(!em||em.indexOf('@')<0){alert('請先輸入 Email');return}
- if(!isAllowedEmail(em)){alert('此 Email 不在允許名單內，無法取得演示驗證碼');return}
  demoCode=String(Math.floor(100000+Math.random()*900000));$('demoCode').textContent=demoCode;$('demoCodeBox').classList.remove('hidden');};
-$('demoLoginBtn').onclick=function(){var em=$('email').value.trim();if(!isAllowedEmail(em)){alert('此 Email 不在允許名單內');return}
+$('demoLoginBtn').onclick=function(){var em=$('email').value.trim();
  if($('codeInput').value.trim()!==demoCode||!demoCode){alert('驗證碼不正確（演示驗證碼顯示在上方）');return}
  user={email:em,uid:'demo-'+Date.now(),demo:true};mode='demo';showApp();};
 /* ===== Firebase 初始化 / Auth ===== */
 function initFirebase(){if(!cfgComplete(cfg))return false;if(typeof firebase==='undefined'){alert('Firebase SDK 未載入（可能離線或 CDN 被擋），維持演示模式。');return false}
  try{if(!fbApp){fbApp=firebase.initializeApp(cfg);fbAuth=firebase.auth();fbDb=firebase.firestore();}
-  fbAuth.onAuthStateChanged(function(fu){if(fu){if(!isAllowedEmail(fu.email||'')){fbConnected=false;fbAuth.signOut();showLogin();$('googleLoginStatus').textContent='此 Google 帳號不在允許名單內，無法登入。';alert('此 Google 帳號不在允許名單內，無法登入。');return;}user={email:fu.email||'',uid:fu.uid,demo:false};mode='firebase';fbConnected=true;subscribeTrips();showApp();}
+  fbAuth.onAuthStateChanged(function(fu){if(fu){user={email:fu.email||'',uid:fu.uid,demo:false};mode='firebase';fbConnected=true;subscribeTrips();showApp();}
    else{fbConnected=false;if(mode==='firebase')setSyncBadge();}});
   return true;}catch(e){console.error(e);alert('Firebase 初始化失敗：'+e.message);return false}}
 function signInWithGoogle(){if(!fbAuth&&!initFirebase())return;
@@ -629,7 +627,9 @@ function tripFromDoc(doc){var d=doc.data();return {id:doc.id,title:d.title,start
 function subscribeTrips(){if(!fbDb||!user)return;if(unsubTrips)unsubTrips();
  unsubTrips=fbDb.collection('trips').where('memberUids','array-contains',user.uid).onSnapshot(function(snap){fbConnected=true;
    demo={trips:snap.docs.slice().sort(function(a,b){var ca=a.data().createdAt,cb=b.data().createdAt;var ta=ca&&ca.toMillis?ca.toMillis():0,tb=cb&&cb.toMillis?cb.toMillis():0;return tb-ta;}).map(tripFromDoc)};setSyncBadge();renderTrips();renderHome();if(currentTripId)subscribeDetail(currentTripId);},
-  function(err){console.error(err);fbConnected=false;setSyncBadge();alert('Firestore 讀取被拒或連線失敗（'+err.message+'），改顯示本機資料並標示未同步。');});}
+  function(err){console.error(err);fbConnected=false;setSyncBadge();
+   if(err&&err.code==='permission-denied'){$('deniedWarn').classList.remove('hidden');}
+   else{alert('Firestore 讀取被拒或連線失敗（'+err.message+'），改顯示本機資料並標示未同步。');}});}
 function subscribeDetail(tid){if(!fbDb)return;if(unsubDetail)unsubDetail();
  var base=fbDb.collection('trips').doc(tid);
  var it=base.collection('itinerary').orderBy('createdAt').onSnapshot(function(s){var t=getTrip(tid);if(t){t.itinerary=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});ensureOrd(t);renderDetail();}});
@@ -1420,6 +1420,7 @@ $('saveCfgBtn').onclick=function(){var c={apiKey:$('cfgApiKey').value.trim(),aut
  if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
 $('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg=loadCfg();mode='firebase';$('cfgStatus').textContent='已清除自訂設定，恢復內建設定。';fillCfgForm();setSyncBadge();if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
 $('logoutBtn').onclick=function(){doLogout();};
+$('deniedLogoutBtn').onclick=function(){doLogout();};
 $('resetDemoBtn').onclick=function(){if(!confirm('確定清除演示資料並恢復範例行程嗎？'))return;localStorage.removeItem(LS_DATA);demo=loadDemo();currentTripId=null;$('tripDetailView').classList.add('hidden');$('fab').classList.add('hidden');showNav('home');};
 /* ===== 行程設定／封存 ===== */
 function openTripSettings(t){
