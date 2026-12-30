@@ -609,13 +609,8 @@ function initFirebase(){if(!cfgComplete(cfg))return false;if(typeof firebase==='
   return true;}catch(e){console.error(e);alert('Firebase 初始化失敗：'+e.message);return false}}
 function signInWithGoogle(){if(!fbAuth&&!initFirebase())return;
  var provider=new firebase.auth.GoogleAuthProvider();
- var isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
- if(isMobile){fbAuth.signInWithRedirect(provider).catch(function(e){$('googleLoginStatus').textContent='Google 登入失敗：'+e.message;});}
- else{fbAuth.signInWithPopup(provider).catch(function(e){$('googleLoginStatus').textContent='Google 登入失敗：'+e.message;});}}
+ fbAuth.signInWithPopup(provider).catch(function(e){$('googleLoginStatus').textContent='Google 登入失敗：'+e.message;});}
 $('googleLoginBtn').onclick=function(){signInWithGoogle();};
-function handleGoogleRedirectReturn(){if(mode!=='firebase'||typeof firebase==='undefined'||!fbAuth)return;
- fbAuth.getRedirectResult().then(function(){/* 登入成功由 onAuthStateChanged 接手顯示主畫面 */})
- .catch(function(e){if(e&&e.code&&e.code!=='auth/no-auth-event'){alert('Google 登入失敗：'+e.message);}});}
 /* ===== Firestore 訂閱（onSnapshot 即時同步） ===== */
 function tripFromDoc(doc){var d=doc.data();return {id:doc.id,title:d.title,startDate:d.startDate,endDate:d.endDate,cover:d.cover||'#8fb8ff',destination:d.destination||'',isSample:false,
  settlementDone:d.settlementDone||{},archived:!!d.archived,archivedAt:d.archivedAt||null,budget:d.budget!=null?d.budget:null,budgetCurrency:d.budgetCurrency||'TWD',
@@ -1417,8 +1412,8 @@ $('saveCfgBtn').onclick=function(){var c={apiKey:$('cfgApiKey').value.trim(),aut
  localStorage.setItem(LS_CFG,JSON.stringify(c));cfg=loadCfg();
  if(!cfgComplete(cfg)){mode='demo';$('cfgStatus').textContent='設定不完整，已回到演示模式。';setSyncBadge();return}
  mode='firebase';$('cfgStatus').textContent='設定已儲存，正在初始化 Firebase…請使用 Google 登入。';
- if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
-$('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg=loadCfg();mode='firebase';$('cfgStatus').textContent='已清除自訂設定，恢復內建設定。';fillCfgForm();setSyncBadge();if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
+ if(initFirebase()){showLogin();}};
+$('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg=loadCfg();mode='firebase';$('cfgStatus').textContent='已清除自訂設定，恢復內建設定。';fillCfgForm();setSyncBadge();if(initFirebase()){showLogin();}};
 $('logoutBtn').onclick=function(){doLogout();};
 $('deniedLogoutBtn').onclick=function(){doLogout();};
 $('resetDemoBtn').onclick=function(){if(!confirm('確定清除演示資料並恢復範例行程嗎？'))return;localStorage.removeItem(LS_DATA);demo=loadDemo();currentTripId=null;$('tripDetailView').classList.add('hidden');$('fab').classList.add('hidden');showNav('home');};
@@ -1500,7 +1495,7 @@ $('fab').onclick=function(){if(!getTrip(currentTripId))return;openSheet('fabShee
 $('fabAddItBtn').onclick=function(){closeSheet('fabSheet');openItSheet(null);};
 $('fabAddExBtn').onclick=function(){closeSheet('fabSheet');openExSheet(null);};
 /* ===== 啟動 ===== */
-(function(){if(mode==='firebase'){initFirebase();}showLogin();if(mode==='firebase')handleGoogleRedirectReturn();})();
+(function(){if(mode==='firebase'){initFirebase();}showLogin();})();
 </script>
 </body>
 </html>
