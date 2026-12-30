@@ -2,7 +2,7 @@
 
 自行設計的旅行規劃原型，功能方向參考 Just Our Trips（行程紀錄、花費統計、足跡地圖、回憶與分享），**未複製該站的版面文字與素材**。單一 `index.html`，無建置步驟，可直接放 GitHub Pages。
 
-目標 repo：`abc89839834/Travel-Plan`（由使用者開設並授權；本交付只備好檔案，**不自行推上 GitHub**）。
+目標 repo：`abc89839834/Travel-Plan`（公開，Pages 已開通，線上 https://abc89839834.github.io/Travel-Plan/；正式版，空間版只當草稿）。
 
 ## v3 新增功能（2026-12-30，把空間版自 v2 以來的改動一次移植過來）
 
@@ -15,6 +15,7 @@
 - **費用個人應負擔總覽**：總覽上方「總覽範圍」下拉框，預設全部成員；選成員後以應負擔份額為基準，顯示應負擔總額與佔全團百分比、六分類金額與占比及長條、逐筆分攤明細，下方有先付總額與多付／少付差額（參考）。
 - **願望清單**：記下想去的地方，可一鍵匯入到某一天的行程；Firebase 模式存在 `users/{uid}` 文件的 `wishes` 欄位（規則只允許讀寫本人文件）。
 - **靜態架構的改法**（與空間版不同之處）：空間版是 fullstack（server 端資料庫），靜態版是單一 `index.html`＋Firebase JS SDK 直連；`route_cache` 改放瀏覽器 localStorage、`settlementDone` 沿用 Firestore 文件欄位、活動紀錄僅存本機、每日天氣／住宿／日記與行程設定存在行程文件（Firebase 模式只有擁有者可改，規則如此）、願望清單存在使用者文件。
+- **內建 Firebase 設定＋登入允許名單**（2026-12-30）：Couple-Test 的 Firebase 設定已寫進 `index.html` 的 `DEFAULT_CFG` 當預設，任何瀏覽器打開預設就是 Firebase 模式（Google 登入＋Firestore）；設定頁仍可填自訂設定覆蓋（只存在該瀏覽器的 localStorage）。演示驗證碼與 Google 登入都只限允許名單內的 Email（`ALLOWED_EMAILS`，與 Firestore 規則 tripPlans 條款同一組）；名單寫死在程式裡，規則改了要手動同步。Firebase Web 設定是公開給前端用的，安全靠 Firestore 規則在擋，不靠這組設定保密。
 
 ## v2 新增功能
 
@@ -47,12 +48,12 @@
 
 - 本機：直接用瀏覽器開啟 `index.html` 即可（地圖與 Firebase CDN 需要網路）。
 - GitHub Pages：把這三個檔案推到 repo 的 `main` 分支根目錄 → Settings → Pages → Source 選 `Deploy from a branch`、`main`、`/(root)` → 網址為 `https://abc89839834.github.io/Travel-Plan/`。
-- **注意**：Firebase Email Link 登入時，必須把實際網域（例如 `abc89839834.github.io`）加進 Firebase Authentication「授權網域」，否則登入連結會被拒。
+- **注意**：Google 登入（redirect／popup）需要把實際網域（例如 `abc89839834.github.io`）加進 Firebase Authentication「授權網域」，否則會被拒；Couple-Test 已加好。
 
 ## 功能
 
-- 登入頁：深藍星空畫面，Email 輸入。
-- 演示模式（未填 Firebase 設定）：輸入 Email 後點「寄送驗證碼（演示）」，驗證碼**直接顯示在畫面**，輸入即登入。
+- 登入頁：深藍星空畫面。Firebase 模式顯示「使用 Google 登入」按鈕（僅允許名單內的 Google 帳號）。
+- 演示模式（內建設定被清掉或 Firebase SDK 載入失敗時才會出現）：輸入允許名單內的 Email 後點「寄送驗證碼（演示）」，驗證碼**直接顯示在畫面**，輸入即登入；名單外的 Email 拿不到驗證碼。
 - 行程：新增／編輯／刪除、封面顏色、起訖日期。內建一筆標示清楚的**範例行程「阿里山三天兩夜（2026-12-25～27）」**，可直接刪除。
 - 每日行程表：日期、開始／結束時間、地點、類別、經緯度、備註、連結、金額、照片、候選店家、前往方式與預估分鐘數；**地點可用 Nominatim 搜尋店家／景點名稱後點選帶入經緯度**，也可手動填寫或貼 Google 地圖連結；卡片右上角 ≡ 把手可拖曳排序，點卡片看細節；每日有天氣／住宿／完成進度條／旅遊日記／一鍵匯入。
 - 花費：項目、類別、金額、幣別（TWD / USD / JPY / HKD / EUR / KRW），類別長條統計、各幣別合計（不同幣別不換算加總）；**每筆花費有「誰先付錢」（多人個別金額）與「如何分」（均分／按份數／自訂金額），行程細節頁有分幣別「結算」**（淨額、建議轉帳、可標記已付、全部結清）。
@@ -64,8 +65,9 @@
 
 ## ⚠️ 演示登入警告（原型限制，先讀這段）
 
-- 演示驗證碼顯示在畫面上，**任何能打開頁面的人都看得到**，也能用任意 Email 登入。它不是真的認證。
-- 演示模式下，成員的擁有者／可編輯／只能看**不強制執行**，只是顯示。知道受邀成員 Email 的人有可能先冒用該身分。
+- 演示驗證碼顯示在畫面上，**不是真的認證**；只有允許名單內的 Email 能拿到驗證碼（`ALLOWED_EMAILS`，與 Firestore 規則同一組），名單外的 Email 會被拒絕。
+- Google 登入也只限允許名單內的帳號：`onAuthStateChanged` 收到已登入使用者時檢查驗證過的 Email，不在名單內立即登出、不進主畫面。
+- 演示模式下，成員的擁有者／可編輯／只能看**不強制執行**，只是顯示。
 - 在 Firebase 接好之前，**請勿放真實敏感資料、請勿公開分享連結、請勿邀請真實成員**。
 
 ## Firebase 接線（完整步驟）
@@ -74,13 +76,13 @@
 
 1. 到 [Firebase Console](https://console.firebase.google.com/) → 建立專案，取一個專案名稱。
 2. 專案建立後，左側「建置」→ **Authentication** →「開始使用」。
-3. 「登入方式」→ 啟用 **電子郵件連結（無密碼登入）**（Email Link）。
+3. 「登入方式」→ 啟用 **Google**（只開 Google 登入，不開 Email／Password，較安全；Email Link 已停用）。
 4. 左側「建置」→ **Firestore Database** →「建立資料庫」→ 選 **正式模式**（production mode，先用 `firestore.rules` 鎖住，不要用測試模式長期開放）→ 選位置（建議 `asia-east1` 或就近區域）。
-5. 左側「專案設定」→「一般」→「你的應用程式」→ 新增 **Web 應用程式 `</>`**，記下 `firebaseConfig` 六個欄位：`apiKey`、`authDomain`、`projectId`、`storageBucket`、`messagingSenderId`、`appId`。**不要把這些值寫進公開 repo 的程式碼**，在網頁「設定」頁填入即可（只存在使用者裝置的 localStorage）。
+5. 左側「專案設定」→「一般」→「你的應用程式」→ 新增 **Web 應用程式 `</>`**，記下 `firebaseConfig` 六個欄位：`apiKey`、`authDomain`、`projectId`、`storageBucket`、`messagingSenderId`、`appId`。本版已把 Couple-Test 的設定寫進 `index.html` 的 `DEFAULT_CFG` 當內建預設（Firebase Web 設定是公開給前端用的，安全靠 Firestore 規則在擋）；如需改用其他專案，再到網頁「設定」頁填自訂設定覆蓋。
 
-### 2. 在本頁填入設定
+### 2. 在本頁改用其他專案設定（覆蓋內建設定，非必要）
 
-打開網頁 → 登入後到「設定」頁 → 把六個欄位貼上 →「儲存設定並切換模式」。頁面會自動改用 Firebase。
+打開網頁 → 登入後到「設定」頁 → 把六個欄位貼上 →「儲存設定並切換模式」。覆蓋的設定只存在該瀏覽器的 localStorage；「清除設定」會恢復內建設定。
 
 ### 3. 部署 firestore.rules
 
@@ -107,16 +109,16 @@ firebase deploy --only firestore:rules
 
 Firebase Console → Authentication →「設定」→「授權網域」→ 新增 `abc89839834.github.io`（以及本機測試用的 `localhost`，如需要）。
 
-### 5. 登入流程（Email Link）
+### 5. 登入流程（Google 登入，只限允許名單）
 
-1. 在登入頁輸入 Email → 點「寄送 Email 登入連結（Firebase）」。
-2. 到信箱點連結，回到本頁即完成登入。
-3. 登入狀態由 `onAuthStateChanged` 維持；登入者的 Email / uid 一律來自驗證過的 Firebase 帳號（`currentUser` / ID token），**絕不以使用者自行輸入的 Email 當身分**。
+1. 在登入頁點「使用 Google 登入」（手機用 redirect 回跳，桌機用 popup）。
+2. 選 Google 帳號完成登入，回到本頁即完成登入。
+3. 登入狀態由 `onAuthStateChanged` 維持；登入者的 Email / uid 一律來自驗證過的 Firebase 帳號（`currentUser` / ID token），**絕不以使用者自行輸入的 Email 當身分**。`onAuthStateChanged` 會檢查 Email 是否在允許名單內，不在名單內立即登出、不進主畫面。
 
 ### 6. 邀請成員流程（Firebase 模式）
 
 1. 行程擁有者在「成員」頁輸入對方 Email 與角色 → 建立 `trips/{tripId}/invites/{email}`（狀態 pending）。
-2. 對方用**同一個 Email** 以 Email Link 登入。
+2. 對方用**同一個 Email 的 Google 帳號**登入（須在允許名單內）。
 3. 對方進該行程的「成員」頁，點「以驗證過的身分加入此行程」→ 以自己的 uid 建立 `trips/{tripId}/members/{uid}`，邀請改為 accepted。
 4. 之後角色判斷一律查該 members 文件；離開／移除成員由擁有者刪除該文件。
 
@@ -146,7 +148,7 @@ trips/{tripId}/expenses/{expenseId}
 
 ## 已知限制
 
-- 本版未在真實 Firebase 專案上實測（無設定值可測）；填入設定後請先用測試行程驗證登入、同步與權限。
+- 已在 Couple-Test 專案實測（2026-12-30）：Google 登入、Firestore 同步、memberUids 查詢皆通過；登入允許名單（僅兩個 Email）已實作，未在真實手機上測陌生帳號被拒的流程。
 - Leaflet 地圖圖磚需連網載入 OpenStreetMap；離線時顯示地點列表。
 - 刪除行程在 Firebase 模式下不做遞迴刪除子集合（避免誤刪），請在 Firestore Console 刪除。
 - 圖片／照片上傳尚未實作（回憶功能留待下一版接 Firebase Storage）。
