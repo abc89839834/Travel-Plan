@@ -16,6 +16,16 @@ service cloud.firestore {
       return isSignedIn() &&
         exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid));
     }
+    // 行程列表查詢用：Firestore 規則不是篩選器，整集合查詢會被整筆拒絕，
+    // 所以列表讀取只能認行程文件本身的 memberUids 欄位（查詢須用
+    // where('memberUids','array-contains',uid) 配合）。memberUids 是
+    // members 子集合的去正規化鏡像：建立行程時寫入 [建立者 uid]，
+    // 被邀請者加入時把自己 arrayUnion 進去；若在 Console 移除成員，
+    // 須同步把該 uid 從 memberUids 移除，否則被移除者仍可讀取。
+    function uidInMemberUids() {
+      return isSignedIn() &&
+        request.auth.uid in resource.data.get('memberUids', []);
+    }
     function memberRole(tripId) {
       return get(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)).data.role;
     }
@@ -36,14 +46,22 @@ service cloud.firestore {
         && request.auth.token.email in ['redacted@example.invalid', 'redacted@example.invalid'];
     }
 
-    // 行程：只有成員可讀；只有建立者（ownerUid == uid）可建立；
+    // 行程：列表／單筆讀取認 memberUids（見 uidInMemberUids 說明）；
+    // 只有建立者（ownerUid == uid）可建立，且建立時 memberUids 須為 [自己]；
     // 只有擁有者可改／刪行程基本資料。
     match /trips/{tripId} {
-      allow read: if isMember(tripId);
+      allow read: if uidInMemberUids();
       allow create: if isSignedIn()
         && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.createdBy == request.auth.uid;
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid];
       allow update, delete: if isOwner(tripId);
+      // 例外：剛憑邀請建立 members 文件的成員，可把自己加進 memberUids
+      //（只准加自己一人、其他欄位一律不動），否則他加入後列表仍看不到該行程。
+      allow update: if isMember(tripId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids'])
+        && request.resource.data.memberUids.size() == resource.data.get('memberUids', []).size() + 1
+        && request.resource.data.memberUids.toSet().difference(resource.data.get('memberUids', []).toSet()) == [request.auth.uid].toSet();
       // 例外：擁有者／可編輯者標記結算轉帳已付時，只改 settlementDone 一個欄位。
       // （若無此條，可編輯成員點「標記已付」會被上面的 isOwner 規則擋下。）
       allow update: if isEditor(tripId)
