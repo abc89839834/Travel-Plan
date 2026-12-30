@@ -276,8 +276,8 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
   <!-- 設定 -->
   <div id="viewSettings" class="hidden">
     <div class="card"><h3 style="margin-top:0">Firebase 設定</h3>
-      <p class="muted">填入 Firebase Web App 的設定後，頁面會自動改用 Firebase Auth（Google 登入）+ Firestore 即時同步；未填時維持演示模式（localStorage）。設定只存在這台裝置的 localStorage，不會上傳到 GitHub。</p>
-      <label>apiKey <input id="cfgApiKey" placeholder="（留空＝演示模式）"></label>
+      <p class="muted">本頁已內建 Couple-Test 專案的 Firebase 設定，任何瀏覽器打開預設就是 Firebase 模式（Google 登入 + Firestore 即時同步）；如需改用其他專案，可在下方填入自訂設定覆蓋，覆蓋的設定只存在這台裝置的 localStorage。</p>
+      <label>apiKey <input id="cfgApiKey" placeholder="（已內建，可自行覆蓋）"></label>
       <label>authDomain <input id="cfgAuthDomain" placeholder="例如：xxx.firebaseapp.com"></label>
       <label>projectId <input id="cfgProjectId" placeholder="例如：xxx"></label>
       <label>storageBucket <input id="cfgStorageBucket" placeholder="例如：xxx.appspot.com"></label>
@@ -285,7 +285,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
       <label>appId <input id="cfgAppId" placeholder="例如：1:123:web:abc"></label>
       <div style="height:10px"></div>
       <button class="btn" id="saveCfgBtn">儲存設定並切換模式</button>
-      <button class="btn secondary" id="clearCfgBtn" style="margin-top:8px">清除設定，回到演示模式</button>
+      <button class="btn secondary" id="clearCfgBtn" style="margin-top:8px">清除自訂設定，恢復內建設定</button>
       <p class="small" id="cfgStatus"></p>
       <details><summary>Firestore 集合設計</summary><pre>users/{uid}
   email, displayName, createdAt, wishes: [{id, title, note, link, done}]
@@ -490,6 +490,8 @@ trips/{tripId}/expenses/{expenseId}
    真實路線（OSRM 道路／Overpass 鐵軌／道路近似）、收據封存轉文字、費用四頁籤與
    個人應負擔總覽、願望清單、活動紀錄、每日天氣住宿進度日記、行程設定與封存。 */
 var LS_DATA='tripPlannerDemoDataV1', LS_CFG='tripPlannerFirebaseConfig';
+/* 內建 Firebase 設定（Couple-Test）：任何瀏覽器打開預設就是 Firebase 模式；localStorage 有存自訂設定時以自訂為準 */
+var DEFAULT_CFG={apiKey:'AIzaSyDVatJcPZBeEHWKCgggxRBpBYScUKkvk3k',authDomain:'couple-test-82db4.firebaseapp.com',projectId:'couple-test-82db4',storageBucket:'couple-test-82db4.firebasestorage.app',messagingSenderId:'71140942094',appId:'1:71140942094:web:7e16b6616a0398d6a8775f'};
 var LS_ROUTE_CACHE='tripPlannerRouteCacheV1', LS_WISHES='tripPlannerWishesV1', LS_ACTIVITY='tripPlannerActivityV1', LS_ONBOARD='tripPlannerOnboardSeenV1';
 var VERSION='v3';
 var $=function(id){return document.getElementById(id)};
@@ -530,7 +532,7 @@ function sampleData(){return {trips:[{id:'sample-alishan',title:'阿里山三天
  members:[{email:'',role:'owner',note:'建立者'}]}]}}
 function loadDemo(){try{var d=JSON.parse(localStorage.getItem(LS_DATA));if(d&&d.trips)return d}catch(e){} var s=sampleData();localStorage.setItem(LS_DATA,JSON.stringify(s));return s}
 function saveDemo(){localStorage.setItem(LS_DATA,JSON.stringify(demo))}
-function loadCfg(){try{return JSON.parse(localStorage.getItem(LS_CFG))||{}}catch(e){return{}}}
+function loadCfg(){var c={};try{c=JSON.parse(localStorage.getItem(LS_CFG))||{}}catch(e){c={}} if(cfgComplete(c))return c;return Object.assign({},DEFAULT_CFG);}
 function cfgComplete(c){return !!(c&&c.apiKey&&c.authDomain&&c.projectId&&c.appId)}
 var demo=loadDemo(), cfg=loadCfg();
 var mode=cfgComplete(cfg)?'firebase':'demo';
@@ -1406,11 +1408,11 @@ function doLogout(){if(mode==='firebase'&&fbAuth){fbAuth.signOut().then(function
 /* ===== 設定 ===== */
 function fillCfgForm(){var c=loadCfg();$('cfgApiKey').value=c.apiKey||'';$('cfgAuthDomain').value=c.authDomain||'';$('cfgProjectId').value=c.projectId||'';$('cfgStorageBucket').value=c.storageBucket||'';$('cfgMessagingSenderId').value=c.messagingSenderId||'';$('cfgAppId').value=c.appId||'';}
 $('saveCfgBtn').onclick=function(){var c={apiKey:$('cfgApiKey').value.trim(),authDomain:$('cfgAuthDomain').value.trim(),projectId:$('cfgProjectId').value.trim(),storageBucket:$('cfgStorageBucket').value.trim(),messagingSenderId:$('cfgMessagingSenderId').value.trim(),appId:$('cfgAppId').value.trim()};
- localStorage.setItem(LS_CFG,JSON.stringify(c));cfg=c;
+ localStorage.setItem(LS_CFG,JSON.stringify(c));cfg=loadCfg();
  if(!cfgComplete(c)){mode='demo';$('cfgStatus').textContent='設定不完整，已回到演示模式。';setSyncBadge();return}
  mode='firebase';$('cfgStatus').textContent='設定已儲存，正在初始化 Firebase…請使用 Google 登入。';
  if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
-$('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg={};mode='demo';fbApp=null;fbAuth=null;fbDb=null;$('cfgStatus').textContent='已清除設定，回到演示模式。';fillCfgForm();setSyncBadge();};
+$('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg=loadCfg();mode='firebase';$('cfgStatus').textContent='已清除自訂設定，恢復內建設定。';fillCfgForm();setSyncBadge();if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
 $('logoutBtn').onclick=function(){doLogout();};
 $('resetDemoBtn').onclick=function(){if(!confirm('確定清除演示資料並恢復範例行程嗎？'))return;localStorage.removeItem(LS_DATA);demo=loadDemo();currentTripId=null;$('tripDetailView').classList.add('hidden');$('fab').classList.add('hidden');showNav('home');};
 /* ===== 行程設定／封存 ===== */
