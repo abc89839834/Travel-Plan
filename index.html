@@ -1409,7 +1409,7 @@ function doLogout(){if(mode==='firebase'&&fbAuth){fbAuth.signOut().then(function
 function fillCfgForm(){var c=loadCfg();$('cfgApiKey').value=c.apiKey||'';$('cfgAuthDomain').value=c.authDomain||'';$('cfgProjectId').value=c.projectId||'';$('cfgStorageBucket').value=c.storageBucket||'';$('cfgMessagingSenderId').value=c.messagingSenderId||'';$('cfgAppId').value=c.appId||'';}
 $('saveCfgBtn').onclick=function(){var c={apiKey:$('cfgApiKey').value.trim(),authDomain:$('cfgAuthDomain').value.trim(),projectId:$('cfgProjectId').value.trim(),storageBucket:$('cfgStorageBucket').value.trim(),messagingSenderId:$('cfgMessagingSenderId').value.trim(),appId:$('cfgAppId').value.trim()};
  localStorage.setItem(LS_CFG,JSON.stringify(c));cfg=loadCfg();
- if(!cfgComplete(c)){mode='demo';$('cfgStatus').textContent='設定不完整，已回到演示模式。';setSyncBadge();return}
+ if(!cfgComplete(cfg)){mode='demo';$('cfgStatus').textContent='設定不完整，已回到演示模式。';setSyncBadge();return}
  mode='firebase';$('cfgStatus').textContent='設定已儲存，正在初始化 Firebase…請使用 Google 登入。';
  if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
 $('clearCfgBtn').onclick=function(){localStorage.removeItem(LS_CFG);cfg=loadCfg();mode='firebase';$('cfgStatus').textContent='已清除自訂設定，恢復內建設定。';fillCfgForm();setSyncBadge();if(initFirebase()){showLogin();handleGoogleRedirectReturn();}};
