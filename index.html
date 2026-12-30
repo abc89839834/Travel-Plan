@@ -457,6 +457,20 @@ trips/{tripId}/expenses/{expenseId}
   </div>
 </div>
 
+<!-- ============ 滿版表單：新增旅行 ============ -->
+<div class="sheet hidden" id="newTripSheet">
+  <div class="sheet-bar"><b>新增旅行</b><button type="button" data-close="newTripSheet">✕</button></div>
+  <div class="sheet-body">
+    <label>行程名稱 <input id="newTripTitle" placeholder="例如：東京五日遊"></label>
+    <label>目的地 <input id="newTripDest" placeholder="例如：阿里山（可留空）"></label>
+    <div class="row"><label>開始日期 <input id="newTripStart" type="date"></label><label>結束日期 <input id="newTripEnd" type="date"></label></div>
+    <label>封面顏色 <input id="newTripCover" type="color" value="#8fb8ff" style="max-width:64px;padding:2px"></label>
+    <div style="height:14px"></div>
+    <button class="btn" id="createTripBtn">建立</button>
+    <button class="btn secondary" data-close="newTripSheet" type="button" style="margin-top:8px">取消</button>
+  </div>
+</div>
+
 <!-- ============ 滿版：新增選單（浮動＋） ============ -->
 <div class="sheet hidden" id="fabSheet">
   <div class="sheet-bar"><b>新增</b><button type="button" data-close="fabSheet">✕</button></div>
@@ -559,7 +573,7 @@ function setSyncBadge(){var b=$('syncBadge');if(mode==='demo'){b.textContent='�
 function openSheet(id){$(id).classList.remove('hidden');document.body.style.overflow='hidden'}
 function closeSheet(id){$(id).classList.add('hidden');document.body.style.overflow=''}
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){closeSheet(b.getAttribute('data-close'))})});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){['itSheet','exSheet','itemDetailSheet','legSheet','tripSettingsSheet','archiveSheet','deleteSheet','fabSheet','onboardSheet'].forEach(function(id){if(!$(id).classList.contains('hidden'))closeSheet(id)})}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){['itSheet','exSheet','itemDetailSheet','legSheet','tripSettingsSheet','archiveSheet','deleteSheet','fabSheet','onboardSheet','newTripSheet'].forEach(function(id){if(!$(id).classList.contains('hidden'))closeSheet(id)})}});
 /* ===== 視圖切換（底部導覽） ===== */
 function showNav(nav){currentNav=nav;
  ['viewHome','viewTrips','viewMembers','viewWishes','viewSettings','viewAccount'].forEach(function(v){$(v).classList.add('hidden')});
@@ -688,10 +702,10 @@ function saveTripFields(t,fields){ /* 行程基本／設定欄位：Firebase 模
 function fbAdd(col,doc){return fbDb.collection('trips').doc(currentTripId).collection(col).add(Object.assign({},doc,{createdAt:firebase.firestore.FieldValue.serverTimestamp()}));}
 function fbSetTrip(t){ /* 只更新編輯過的欄位（舊版 .set() 會洗掉 settlementDone、封存等欄位） */
  return fbDb.collection('trips').doc(t.id).update({title:t.title,startDate:t.startDate,endDate:t.endDate,cover:t.cover,destination:t.destination||''});}
-function createTrip(title,start,end,cover){if(mode==='firebase'){var ref=fbDb.collection('trips').doc();
-  return ref.set({title:title,startDate:start,endDate:end,cover:cover,destination:'',ownerUid:user.uid,createdBy:user.uid,memberUids:[user.uid],createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+function createTrip(title,start,end,cover,destination){if(mode==='firebase'){var ref=fbDb.collection('trips').doc();
+  return ref.set({title:title,startDate:start,endDate:end,cover:cover,destination:destination||'',ownerUid:user.uid,createdBy:user.uid,memberUids:[user.uid],createdAt:firebase.firestore.FieldValue.serverTimestamp()})
   .then(function(){return ref.collection('members').doc(user.uid).set({uid:user.uid,email:user.email,role:'owner',joinedAt:firebase.firestore.FieldValue.serverTimestamp()});});}
- var t={id:uid(),title:title,startDate:start,endDate:end,cover:cover,destination:'',itinerary:[],expenses:[],members:[{email:user?user.email:'',role:'owner'}],dayMeta:{},fxRecords:[],archived:false};
+ var t={id:uid(),title:title,startDate:start,endDate:end,cover:cover,destination:destination||'',itinerary:[],expenses:[],members:[{email:user?user.email:'',role:'owner'}],dayMeta:{},fxRecords:[],archived:false};
  demo.trips.unshift(t);saveDemo();logActivity('建立行程「'+title+'」',t.id);return Promise.resolve();}
 function deleteTrip(t){if(mode==='firebase'){alert('Firebase 模式刪除行程請在 Firestore Console 刪除（或由擁有者刪除），原型不做遞迴刪除子集合，避免誤刪。');return Promise.resolve();}
  demo.trips=demo.trips.filter(function(x){return x.id!==t.id});saveDemo();logActivity('刪除行程「'+t.title+'」',t.id);return Promise.resolve();}
@@ -847,10 +861,15 @@ function openTrip(id){currentTripId=id;currentDayFilter='all';currentMapDay='all
  $('tripDetailView').classList.remove('hidden');$('fab').classList.remove('hidden');
  if(mode==='firebase')subscribeDetail(id);
  renderDetail();resetExpenseForm(getTrip(id));renderMembers();}
-$('newTripBtn').onclick=function(){var title=window.prompt('行程名稱','新的旅行');if(!title)return;
- createTrip(title,todayStr(),todayStr(),'#8fb8ff').then(function(){renderTrips();renderHome();});};
-$('homeNewTripBtn').onclick=function(){var title=window.prompt('行程名稱','新的旅行');if(!title)return;
- createTrip(title,todayStr(),todayStr(),'#8fb8ff').then(function(){renderTrips();renderHome();});};
+function openNewTripSheet(){$('newTripTitle').value='新的旅行';$('newTripDest').value='';$('newTripStart').value=todayStr();$('newTripEnd').value=todayStr();$('newTripCover').value='#8fb8ff';openSheet('newTripSheet');}
+$('newTripBtn').onclick=function(){openNewTripSheet();};
+$('homeNewTripBtn').onclick=function(){openNewTripSheet();};
+$('createTripBtn').onclick=function(){
+ var title=$('newTripTitle').value.trim();
+ if(!title){alert('請輸入行程名稱。');return}
+ var start=$('newTripStart').value,end=$('newTripEnd').value;
+ if(start&&end&&end<start){alert('結束日期不能早於開始日期。');return}
+ createTrip(title,start||todayStr(),end||todayStr(),$('newTripCover').value,$('newTripDest').value.trim()).then(function(){closeSheet('newTripSheet');renderTrips();renderHome();});};
 $('backBtn').onclick=function(){$('tripDetailView').classList.add('hidden');$('fab').classList.add('hidden');currentTripId=null;showNav(currentNav);renderMembers();};
 $('saveTripBtn').onclick=function(){var t=getTrip(currentTripId);if(!t)return;if(!canEdit(t)){alert('你的角色沒有編輯權限（Firebase 模式以 members 文件為準）。');return}
  if(tripReadOnly(t)){alert('此行程已封存，唯讀；請先取消封存。');return}
