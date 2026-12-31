@@ -721,8 +721,8 @@ function canEditNow(trip){return canEdit(trip)&&!tripReadOnly(trip)}
 /* ===== 分帳共用：成員 key、舊資料相容、份額與結算 ===== */
 function memberKeyOf(m){return (m&&m.email)||(m&&m.uid)||'me'}
 function shortLabel(key){if(!key)return '成員';if(key==='me')return '我';if(String(key).indexOf('@')>=0)return String(key).split('@')[0];return String(key)}
-/* 顯示用標籤：有暱稱顯示暱稱，否則 fallback 到 Email 前綴。比對用的 key 一律不動（仍是 email／uid）。 */
-function memberLabel(trip,key){var ms=(trip&&trip.members)||[];for(var i=0;i<ms.length;i++){var m=ms[i];if(memberKeyOf(m)===key){var nn=(m.nickname||'').trim();if(nn)return nn;break}}return shortLabel(key)}
+/* 顯示用標籤：行程暱稱 → 本人的全域暱稱 → Email 前綴。比對用的 key 一律不動（仍是 email／uid）。其他成員的全域 displayName 讀不到（規則只准讀自己的 users 文件），所以只有本人能走全域暱稱這層。 */
+function memberLabel(trip,key){var ms=(trip&&trip.members)||[];for(var i=0;i<ms.length;i++){var m=ms[i];if(memberKeyOf(m)===key){var nn=(m.nickname||'').trim();if(nn)return nn;break}}if(user&&((user.email&&key===user.email)||(user.uid&&key===user.uid))){var dn=(user.displayName||'').trim();if(dn)return dn}return shortLabel(key)}
 function memberListFor(trip){var seen={},out=[];
  (trip.members||[]).forEach(function(m){var k=memberKeyOf(m);if(!seen[k]){seen[k]=1;out.push({key:k,label:memberLabel(trip,k),email:m.email||'',nickname:(m.nickname||'').trim()})}});
  if(user&&user.email&&!seen[user.email])out.push({key:user.email,label:((user.displayName||'').trim()||shortLabel(user.email)),email:user.email});
@@ -1512,7 +1512,7 @@ function renderMembers(){var t=currentTripId?getTrip(currentTripId):null;var el=
  if(!t){el.innerHTML='<p class="muted">尚未選擇行程。</p>';$('pendingInvites').innerHTML='';$('joinBox').classList.add('hidden');return}
  var ms=t.members||[];
  el.innerHTML='<p><b>'+esc(t.title)+'</b> · 你的角色：'+(mode==='demo'?'擁有者（演示，未強制執行）':(myRole(t)||'非成員'))+'</p>'+
-  (ms.length?ms.map(function(m){var nn=(m.nickname||'').trim();return '<p class="muted">· '+esc(nn||shortLabel(memberKeyOf(m)))+' — '+esc(m.role)+'<br><span class="small">'+esc(m.email||m.uid||'')+(m.uid?'（uid: '+esc(String(m.uid).slice(0,10))+'…）':'')+'</span></p>'}).join(''):'<p class="muted">尚無成員文件。</p>');
+  (ms.length?ms.map(function(m){return '<p class="muted">· '+esc(memberLabel(t,memberKeyOf(m)))+' — '+esc(m.role)+'</p>'}).join(''):'<p class="muted">尚無成員文件。</p>');
  var myNick=$('myNickInput');if(myNick&&document.activeElement!==myNick){var me=myMemberDoc(t);myNick.value=me?(me.nickname||'').trim():'';}
  if(mode==='firebase'&&user){
    var myEmail=(user.email||'').toLowerCase();
