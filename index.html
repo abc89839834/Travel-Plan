@@ -983,7 +983,7 @@ function acceptInvite(tripId,inv){if(!tripId||!inv||!user||mode!=='firebase'||!f
 function loadInbox(){if(mode!=='firebase'||!user||!fbDb){pendingInbox=[];renderInbox();return}
  var myEmail=(user.email||'').toLowerCase();
  fbDb.collectionGroup('invites').where('email','==',myEmail).where('status','==','pending').get()
- .then(function(s){pendingInbox=s.docs.map(function(d){var x=d.data();x.id=d.id;x.tripId=d.ref.parent.parent.id;return x;});renderInbox();})
+ .then(function(s){pendingInbox=s.docs.map(function(d){var x=d.data();x.id=d.id;var p=d.ref.parent,pp=p?p.parent:null;x.tripId=pp?pp.id:null;return x;}).filter(function(x){return !!x.tripId;});renderInbox();})
  .catch(function(e){pendingInbox=[];renderInbox();if(window.console)console.log('邀請收件匣查詢失敗',e);});}
 function renderInbox(){var html='';
  if(mode==='firebase'&&pendingInbox.length){
@@ -1542,7 +1542,7 @@ function renderMembers(){var t=currentTripId?getTrip(currentTripId):null;var el=
  if(mode==='firebase'&&user){
    var myEmail=(user.email||'').toLowerCase();
    var invPromise = myRole(t)==='owner'
-     ? fbDb.collection('trips').doc(t.id).collection('invites').where('status','==','pending').get().then(function(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})})
+     ? fbDb.collection('trips').doc(t.id).collection('invites').where('status','==','pending').where('ownerUid','==',user.uid).get().then(function(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})})
      : fbDb.collection('trips').doc(t.id).collection('invites').doc(myEmail).get().then(function(d){if(!d.exists)return[];var x=d.data();x.id=d.id;return x.status==='pending'?[x]:[]});
    invPromise.then(function(inv){
    $('pendingInvites').innerHTML=inv.length?'<p class="muted">待確認邀請：</p>'+inv.map(function(x){return '<p class="muted">· '+esc(x.email)+' — '+esc(x.role)+'</p>'}).join(''):'';
@@ -1565,7 +1565,7 @@ $('saveNickBtn').onclick=function(){if(!user)return;var v=$('nickInput').value.t
 $('inviteBtn').onclick=function(){var t=currentTripId?getTrip(currentTripId):null;if(!t){alert('請先在「我的行程」點進一個行程。');return}
  var em=$('inviteEmail').value.trim().toLowerCase(),role=$('inviteRole').value;if(!em||em.indexOf('@')<0){alert('請填正確 Email');return}
  if(mode==='firebase'){if(myRole(t)!=='owner'){alert('只有擁有者可以邀請成員。');return}
-  fbDb.collection('trips').doc(t.id).collection('invites').doc(em).set({email:em,role:role,invitedBy:user.uid,tripTitle:t.title,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('inviteNote').textContent='已建立待確認邀請。對方用此 Email 的 Google 帳號登入後，在「我的旅行」頁面會看到待確認邀請，點「加入此行程」即可加入。';renderMembers();});
+  fbDb.collection('trips').doc(t.id).collection('invites').doc(em).set({email:em,role:role,invitedBy:user.uid,ownerUid:user.uid,tripTitle:t.title,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('inviteNote').textContent='已建立待確認邀請。對方用此 Email 的 Google 帳號登入後，在「我的旅行」頁面會看到待確認邀請，點「加入此行程」即可加入。';renderMembers();});
  }else{(t.members=t.members||[]).push({email:em,role:role});saveDemo();$('inviteNote').textContent='演示模式：已加入本機成員列表，但角色未強制執行。';renderMembers();}
  logActivity('邀請成員 '+em+'（'+role+'）',t.id);
  $('inviteEmail').value='';};
