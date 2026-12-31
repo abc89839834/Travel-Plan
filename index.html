@@ -219,6 +219,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
       <button class="btn secondary" id="homeWishesBtn" type="button">願望清單</button>
     </div>
     <h3 style="margin:20px 0 8px">我的旅行</h3>
+    <div id="homeInbox"></div>
     <div id="homeTripList"></div>
   </div>
 
@@ -226,6 +227,7 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
   <div id="viewTrips" class="hidden">
     <button class="btn" id="newTripBtn">＋ 新增行程</button>
     <p class="muted">點進任一行程，在「花費」分頁的「結算」看每人應收／應付、誰付給誰。</p>
+    <div id="tripsInbox"></div>
     <div id="tripList" style="margin-top:14px"></div>
   </div>
 
@@ -618,7 +620,7 @@ function cfgComplete(c){return !!(c&&c.apiKey&&c.authDomain&&c.projectId&&c.appI
 var demo=loadDemo(), cfg=loadCfg();
 var mode=cfgComplete(cfg)?'firebase':'demo';
 var user=null; /* {email, uid, demo:boolean} — demo 時 email 僅為演示標示 */
-var currentTripId=null, demoCode='', fbApp=null, fbAuth=null, fbDb=null, unsubTrips=null, unsubDetail=null, fbConnected=false, map=null, mapMarkers=[], mapLegLayers=[], fpData=[], ovData=[];
+var currentTripId=null, demoCode='', fbApp=null, fbAuth=null, fbDb=null, unsubTrips=null, unsubDetail=null, fbConnected=false, map=null, mapMarkers=[], mapLegLayers=[], fpData=[], ovData=[], pendingInbox=[];
 var currentNav='home', currentDayFilter='all', currentMapDay='all', currentExpTab='overview', overviewScope='all', currentDetailTab='items', fpTripFilter='all';
 var editingItId=null, editingExpenseId=null;
 var segMaps={};
@@ -684,7 +686,7 @@ $('demoLoginBtn').onclick=function(){var em=$('email').value.trim();
 /* ===== Firebase 初始化 / Auth ===== */
 function initFirebase(){if(!cfgComplete(cfg))return false;if(typeof firebase==='undefined'){alert('Firebase SDK 未載入（可能離線或 CDN 被擋），維持演示模式。');return false}
  try{if(!fbApp){fbApp=firebase.initializeApp(cfg);fbAuth=firebase.auth();fbDb=firebase.firestore();}
-  fbAuth.onAuthStateChanged(function(fu){if(fu){user={email:fu.email||'',uid:fu.uid,demo:false};mode='firebase';fbConnected=true;subscribeTrips();showApp();loadDisplayName();}
+  fbAuth.onAuthStateChanged(function(fu){if(fu){user={email:fu.email||'',uid:fu.uid,demo:false};mode='firebase';fbConnected=true;subscribeTrips();loadInbox();showApp();loadDisplayName();}
    else{fbConnected=false;if(mode==='firebase')setSyncBadge();}});
   return true;}catch(e){console.error(e);alert('Firebase 初始化失敗：'+e.message);return false}}
 function signInWithGoogle(){if(!fbAuth&&!initFirebase())return;
@@ -965,9 +967,32 @@ function tripCardHtml(t){return '<div class="trip" data-id="'+esc(t.id)+'" style
 function bindTripCards(el){el.querySelectorAll('.trip').forEach(function(n){n.onclick=function(){openTrip(n.getAttribute('data-id'));};});}
 function renderHome(){var el=$('homeTripList');if(!demo.trips.length){el.innerHTML='<p class="muted">還沒有行程，新增一個吧。</p>';}
  else{el.innerHTML=demo.trips.map(tripCardHtml).join('');bindTripCards(el);}
- $('homeSummary').textContent=demo.trips.length?('目前有 '+demo.trips.length+' 趟旅行。'):'還沒有行程，新增一趟旅行開始規劃吧。';}
-function renderTrips(){var el=$('tripList');if(!demo.trips.length){el.innerHTML='<p class="muted">還沒有行程，新增一個吧。</p>';return}
- el.innerHTML=demo.trips.map(tripCardHtml).join('');bindTripCards(el);}
+ $('homeSummary').textContent=demo.trips.length?('目前有 '+demo.trips.length+' 趟旅行。'):'還沒有行程，新增一趟旅行開始規劃吧。';renderInbox();}
+function renderTrips(){var el=$('tripList');if(!demo.trips.length){el.innerHTML='<p class="muted">還沒有行程，新增一個吧。</p>';renderInbox();return}
+ el.innerHTML=demo.trips.map(tripCardHtml).join('');bindTripCards(el);renderInbox();}
+/* ===== 待確認邀請收件匣 ===== */
+function roleLabel(role){return {owner:'擁有者',editor:'可編輯',viewer:'僅查看'}[role]||role;}
+function acceptInvite(tripId,inv){if(!tripId||!inv||!user||mode!=='firebase'||!fbDb)return;
+ var md={uid:user.uid,email:user.email,role:inv.role,joinedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ if((user.displayName||'').trim())md.nickname=(user.displayName||'').trim().slice(0,20);
+ fbDb.collection('trips').doc(tripId).collection('members').doc(user.uid).set(md)
+ .then(function(){return fbDb.collection('trips').doc(tripId).update({memberUids:firebase.firestore.FieldValue.arrayUnion(user.uid)});})
+ .then(function(){return fbDb.collection('trips').doc(tripId).collection('invites').doc(inv.id).update({status:'accepted'});})
+ .then(function(){alert('已加入，角色：'+roleLabel(inv.role));loadInbox();renderTrips();renderHome();if(currentTripId)renderMembers();})
+ .catch(function(e){alert('加入失敗：'+(e.message||e));});}
+function loadInbox(){if(mode!=='firebase'||!user||!fbDb){pendingInbox=[];renderInbox();return}
+ var myEmail=(user.email||'').toLowerCase();
+ fbDb.collectionGroup('invites').where('email','==',myEmail).where('status','==','pending').get()
+ .then(function(s){pendingInbox=s.docs.map(function(d){var x=d.data();x.id=d.id;x.tripId=d.ref.parent.parent.id;return x;});renderInbox();})
+ .catch(function(e){pendingInbox=[];renderInbox();if(window.console)console.log('邀請收件匣查詢失敗',e);});}
+function renderInbox(){var html='';
+ if(mode==='firebase'&&pendingInbox.length){
+  html='<h3 style="margin:20px 0 8px">待確認邀請</h3>'+pendingInbox.map(function(inv){
+   return '<div class="card"><p style="margin:0 0 8px"><b>'+esc(inv.tripTitle||'行程邀請')+'</b> · '+esc(roleLabel(inv.role))+'</p><button class="btn btn-sm" data-join-invite="'+esc(inv.tripId)+'" data-invite-id="'+esc(inv.id)+'" type="button">加入此行程</button></div>';}).join('');}
+ ['homeInbox','tripsInbox'].forEach(function(id){var el=$(id);if(!el)return;el.innerHTML=html;
+  el.querySelectorAll('[data-join-invite]').forEach(function(b){b.onclick=function(){
+   var inv=pendingInbox.find(function(x){return x.tripId===b.getAttribute('data-join-invite')&&x.id===b.getAttribute('data-invite-id')});
+   if(inv)acceptInvite(inv.tripId,inv);};});});}
 function openTrip(id){currentTripId=id;currentDayFilter='all';currentMapDay='all';currentExpTab='overview';currentDetailTab='items';
  ['viewHome','viewTrips','viewWishes','viewSettings','viewAccount','viewFootprint','viewExpensesOverview'].forEach(function(v){$(v).classList.add('hidden')});
  $('tripDetailView').classList.remove('hidden');
@@ -1523,7 +1548,7 @@ function renderMembers(){var t=currentTripId?getTrip(currentTripId):null;var el=
    $('pendingInvites').innerHTML=inv.length?'<p class="muted">待確認邀請：</p>'+inv.map(function(x){return '<p class="muted">· '+esc(x.email)+' — '+esc(x.role)+'</p>'}).join(''):'';
    var mine=inv.find(function(x){return x.email===myEmail});
    $('joinBox').classList.toggle('hidden',!mine);
-   $('joinBtn').onclick=function(){if(!mine)return;var md={uid:user.uid,email:user.email,role:mine.role,joinedAt:firebase.firestore.FieldValue.serverTimestamp()};if((user.displayName||'').trim())md.nickname=(user.displayName||'').trim().slice(0,20);fbDb.collection('trips').doc(t.id).collection('members').doc(user.uid).set(md).then(function(){return fbDb.collection('trips').doc(t.id).update({memberUids:firebase.firestore.FieldValue.arrayUnion(user.uid)});}).then(function(){return fbDb.collection('trips').doc(t.id).collection('invites').doc(mine.id).update({status:'accepted'});}).then(function(){alert('已加入，角色：'+mine.role);renderMembers();});};
+   $('joinBtn').onclick=function(){if(!mine)return;acceptInvite(t.id,mine);};
  }).catch(function(){});}
  else{$('pendingInvites').innerHTML='';$('joinBox').classList.add('hidden');}
  var dt=$('deleteTripCard');if(dt){var tt=currentTripId?getTrip(currentTripId):null;dt.style.display=(tt&&isOwner(tt))?'':'none';}}
@@ -1540,7 +1565,7 @@ $('saveNickBtn').onclick=function(){if(!user)return;var v=$('nickInput').value.t
 $('inviteBtn').onclick=function(){var t=currentTripId?getTrip(currentTripId):null;if(!t){alert('請先在「我的行程」點進一個行程。');return}
  var em=$('inviteEmail').value.trim().toLowerCase(),role=$('inviteRole').value;if(!em||em.indexOf('@')<0){alert('請填正確 Email');return}
  if(mode==='firebase'){if(myRole(t)!=='owner'){alert('只有擁有者可以邀請成員。');return}
-  fbDb.collection('trips').doc(t.id).collection('invites').doc(em).set({email:em,role:role,invitedBy:user.uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('inviteNote').textContent='已建立待確認邀請。對方須先用此 Email 的 Google 帳號登入，再點「以驗證過的身分加入此行程」，才會建立 members 文件。';renderMembers();});
+  fbDb.collection('trips').doc(t.id).collection('invites').doc(em).set({email:em,role:role,invitedBy:user.uid,tripTitle:t.title,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('inviteNote').textContent='已建立待確認邀請。對方用此 Email 的 Google 帳號登入後，在「我的旅行」頁面會看到待確認邀請，點「加入此行程」即可加入。';renderMembers();});
  }else{(t.members=t.members||[]).push({email:em,role:role});saveDemo();$('inviteNote').textContent='演示模式：已加入本機成員列表，但角色未強制執行。';renderMembers();}
  logActivity('邀請成員 '+em+'（'+role+'）',t.id);
  $('inviteEmail').value='';};
