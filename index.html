@@ -95,6 +95,9 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
 .amt-row{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px;flex-wrap:wrap}
 .amt-row span:first-child{flex:1;min-width:0}
 .amt-row input{flex:none;width:130px}
+.amt-row .chip{flex:1;text-align:left;min-width:0}
+.amt-box{flex:none;width:130px;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:8px 12px;text-align:right}
+.sum-bar{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}
 .stepper{display:flex;gap:0;align-items:center}
 .stepper button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:18px;flex:none}
 .stepper span{min-width:32px;text-align:center;font-weight:700}
@@ -481,9 +484,8 @@ trips/{tripId}/expenses/{expenseId}
       <button class="chip mode" data-mode="shares" type="button">按份數</button>
       <button class="chip mode" data-mode="amounts" type="button">自訂金額</button>
     </div>
-    <div class="chips" id="splitChips"></div>
     <div id="splitDetail"></div>
-    <p class="muted" id="splitSummary"></p>
+    <p class="sum-bar" id="splitSummary"></p>
     <label>收據照片（可留空；封存時會轉成文字留存，照片再刪除）<input id="exReceipt" type="file" accept="image/*"></label>
     <div id="exReceiptPreview"></div>
     <label style="color:var(--text)"><input type="checkbox" id="exTaxRefund" style="width:auto"> 這是退稅收據（封存時照片會保留到退稅完成）</label>
@@ -1324,20 +1326,31 @@ function renderExpenseFormUI(){var t=getTrip(currentTripId);if(!t)return;var mem
   return '<div class="amt-row"><span>'+esc(memberLabel(t,k))+' 付了</span><input type="number" min="0" step="any" data-paid-amt="'+esc(k)+'" value="'+(typed?esc(exPaidAmounts[k]):'')+'" placeholder="'+placeholderFor(exPaidAmounts,exPaidSel,exTotal())+'"></div>'}).join('');
  $('paidByAmounts').querySelectorAll('[data-paid-amt]').forEach(function(inp){inp.oninput=function(){var k=inp.getAttribute('data-paid-amt');
   exPaidAmounts[k]=inp.value.trim()==='' ? null : (Number(inp.value)||0);updatePlaceholders();updateExpenseSummaries();};});
- $('splitChips').innerHTML=members.map(function(m){return '<button class="chip '+(exSplitSel.indexOf(m.key)>=0?'on':'')+'" data-split="'+esc(m.key)+'" type="button">'+esc(m.label)+'</button>'}).join('');
- $('splitChips').querySelectorAll('[data-split]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-split');var i=exSplitSel.indexOf(k);
-  if(i>=0){if(exSplitSel.length>1)exSplitSel.splice(i,1)}else exSplitSel.push(k);renderExpenseFormUI();updateExpenseSummaries();};});
  var det=$('splitDetail');
- if(exSplitMode==='shares'){det.innerHTML=exSplitSel.map(function(k){return '<div class="amt-row"><span>'+esc(memberLabel(t,k))+'</span><span class="stepper"><button type="button" data-share-dec="'+esc(k)+'">−</button><span>'+(exSplitShares[k]||1)+'</span><button type="button" data-share-inc="'+esc(k)+'">＋</button></span><span data-share-auto="'+esc(k)+'">份 · 約 '+esc($('exCur').value)+' '+Number(shareAutoAmount(k)).toLocaleString()+'</span></div>'}).join('');
+ function splitNameBtn(m){return '<button class="chip '+(exSplitSel.indexOf(m.key)>=0?'on':'')+'" data-split="'+esc(m.key)+'" type="button">'+esc(m.label)+'</button>'}
+ function bindSplitNames(scope){scope.querySelectorAll('[data-split]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-split');var i=exSplitSel.indexOf(k);
+  if(i>=0){if(exSplitSel.length>1){exSplitSel.splice(i,1);if(exSplitMode==='shares')exSplitShares[k]=0}}else{exSplitSel.push(k);if(exSplitMode==='shares'&&!(exSplitShares[k]>0))exSplitShares[k]=1}
+  renderExpenseFormUI();updateExpenseSummaries();};});}
+ if(exSplitMode==='shares'){var shAmt=splitAutoAmounts();det.innerHTML=members.map(function(m){var on=exSplitSel.indexOf(m.key)>=0;var sh=on?(exSplitShares[m.key]||1):0;
+  return '<div class="amt-row">'+splitNameBtn(m)+'<span class="stepper"><button type="button" data-share-dec="'+esc(m.key)+'">−</button><span>'+(on?sh:'')+'</span><button type="button" data-share-inc="'+esc(m.key)+'">＋</button></span><span class="amt-box" data-share-amt="'+esc(m.key)+'">'+(on?esc($('exCur').value)+' '+Number(shAmt[m.key]).toLocaleString():'')+'</span></div>'}).join('');
+  bindSplitNames(det);
   det.querySelectorAll('[data-share-dec]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-share-dec');exSplitShares[k]=Math.max(0,(exSplitShares[k]||1)-1);if(exSplitShares[k]===0)exSplitSel=exSplitSel.filter(function(x){return x!==k});renderExpenseFormUI();updateExpenseSummaries();};});
   det.querySelectorAll('[data-share-inc]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-share-inc');exSplitShares[k]=(exSplitShares[k]||0)+1;if(exSplitSel.indexOf(k)<0)exSplitSel.push(k);renderExpenseFormUI();updateExpenseSummaries();};});}
- else if(exSplitMode==='amounts'){det.innerHTML='<p class="muted">金額留空時以灰字預設金額計（剩餘金額平分）。</p>'+exSplitSel.map(function(k){var typed=isTypedAmt(exSplitAmounts[k]);
-  return '<div class="amt-row"><span>'+esc(memberLabel(t,k))+' 分攤</span><input type="number" min="0" step="any" data-split-amt="'+esc(k)+'" value="'+(typed?esc(exSplitAmounts[k]):'')+'" placeholder="'+placeholderFor(exSplitAmounts,exSplitSel,exTotal())+'"></div>'}).join('');
+ else if(exSplitMode==='amounts'){det.innerHTML='<p class="muted">金額留空時以灰字預設金額計（剩餘金額平分）。</p>'+members.map(function(m){var on=exSplitSel.indexOf(m.key)>=0;var typed=isTypedAmt(exSplitAmounts[m.key]);
+  return '<div class="amt-row">'+splitNameBtn(m)+'<input type="number" min="0" step="any" data-split-amt="'+esc(m.key)+'" value="'+(typed&&on?esc(exSplitAmounts[m.key]):'')+'" placeholder="'+placeholderFor(exSplitAmounts,exSplitSel,exTotal())+'"'+(on?'':' disabled')+'></div>'}).join('');
+  bindSplitNames(det);
   det.querySelectorAll('[data-split-amt]').forEach(function(inp){inp.oninput=function(){var k=inp.getAttribute('data-split-amt');
    exSplitAmounts[k]=inp.value.trim()==='' ? null : (Number(inp.value)||0);updatePlaceholders();updateExpenseSummaries();};});}
- else{det.innerHTML='<p class="muted" id="splitEqualHint">均分給上方已選的 '+exSplitSel.length+' 位成員'+(exSplitSel.length?('，每人約 '+esc($('exCur').value)+' '+Number(round2(exTotal()/exSplitSel.length)).toLocaleString()):'')+'。</p>';}
+ else{var eqAmt=splitAutoAmounts();det.innerHTML=members.map(function(m){var on=exSplitSel.indexOf(m.key)>=0;
+  return '<div class="amt-row">'+splitNameBtn(m)+'<span class="amt-box" data-eq-amt="'+esc(m.key)+'">'+(on?esc($('exCur').value)+' '+Number(eqAmt[m.key]).toLocaleString():'')+'</span></div>'}).join('');
+  bindSplitNames(det);}
  updateExpenseSummaries();}
 function shareAutoAmount(k){var total=exTotal();var tot=exSplitSel.reduce(function(s,x){return s+(exSplitShares[x]||1)},0);if(!tot)return 0;return round2(total*(exSplitShares[k]||1)/tot)}
+/* 均分／按份數每人應分金額（灰字預設）：第一位已選成員吸收四捨五入差額，使合計恰等於總額 */
+function splitAutoAmounts(){var total=exTotal();var out={};
+ if(exSplitMode==='equal'){var n=exSplitSel.length;if(n){var per=round2(total/n);exSplitSel.forEach(function(k,i){out[k]=i===0?round2(total-per*(n-1)):per;});}}
+ else if(exSplitMode==='shares'){exSplitSel.forEach(function(k){out[k]=shareAutoAmount(k)});var s=Object.keys(out).reduce(function(a,k){return a+out[k]},0);var d=round2(total-s);if(exSplitSel.length&&d!==0)out[exSplitSel[0]]=round2(out[exSplitSel[0]]+d);}
+ return out;}
 function updateExpenseSummaries(){var total=exTotal(),cur=$('exCur').value;
  var paidEff=effectiveAmounts(exPaidAmounts,exPaidSel,total);
  var paidSum=Object.keys(paidEff).reduce(function(s,k){return s+paidEff[k]},0);
@@ -1348,10 +1361,10 @@ function updateExpenseSummaries(){var total=exTotal(),cur=$('exCur').value;
   var spSum=Object.keys(spEff).reduce(function(s,k){return s+spEff[k]},0);
   spEl.textContent='已分配 '+cur+' '+Number(spSum).toLocaleString()+' / 總額 '+cur+' '+Number(total).toLocaleString()+'，剩下 '+cur+' '+Number(round2(total-spSum)).toLocaleString()+(round2(total-spSum)!==0?' ⚠️ 金額合計須等於總額才能儲存':' ✓');
   spEl.style.color=round2(total-spSum)!==0?'#ff9a9a':'';}
- else if(exSplitMode==='shares'){spEl.textContent='按份數自動分配：'+exSplitSel.map(function(k){return memberLabel(getTrip(currentTripId),k)+' '+cur+' '+Number(shareAutoAmount(k)).toLocaleString()}).join('、');spEl.style.color='';
-  document.querySelectorAll('#splitDetail [data-share-auto]').forEach(function(sp){var k=sp.getAttribute('data-share-auto');sp.textContent='份 · 約 '+cur+' '+Number(shareAutoAmount(k)).toLocaleString();});}
- else{spEl.textContent='均分給 '+exSplitSel.length+' 位成員'+(exSplitSel.length?('，每人 '+cur+' '+Number(round2(total/exSplitSel.length)).toLocaleString()):'');spEl.style.color='';
-  var hint=$('splitEqualHint');if(hint)hint.textContent='均分給上方已選的 '+exSplitSel.length+' 位成員'+(exSplitSel.length?('，每人約 '+cur+' '+Number(round2(total/exSplitSel.length)).toLocaleString()):'')+'。';}}
+ else{var autoAmt=splitAutoAmounts();
+  spEl.textContent='已分配 '+cur+' '+Number(total).toLocaleString()+' / 總額 '+cur+' '+Number(total).toLocaleString()+'，剩下 '+cur+' 0 ✓';spEl.style.color='';
+  document.querySelectorAll('#splitDetail [data-share-amt]').forEach(function(sp){var k=sp.getAttribute('data-share-amt');sp.textContent=exSplitSel.indexOf(k)>=0?cur+' '+Number(autoAmt[k]).toLocaleString():'';});
+  document.querySelectorAll('#splitDetail [data-eq-amt]').forEach(function(sp){var k=sp.getAttribute('data-eq-amt');sp.textContent=exSplitSel.indexOf(k)>=0?cur+' '+Number(autoAmt[k]).toLocaleString():'';});}}
 function openExSheet(id){var t=getTrip(currentTripId);if(!t)return;
  if(!canEditNow(t)){alert(tripReadOnly(t)?'此行程已封存，唯讀。':'你的角色沒有編輯權限。');return}
  if(id){startEditExpense(id);}else{resetExpenseForm(t);}
