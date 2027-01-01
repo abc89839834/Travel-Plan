@@ -1378,7 +1378,6 @@ $('clearPaidCustomBtn').onclick=function(){var t=getTrip(currentTripId);if(!t)re
  renderExpenseFormUI();updateExpenseSummaries();};
 $('cancelEditExBtn').onclick=function(){resetExpenseForm(getTrip(currentTripId));};
 $('exAmt').oninput=function(){var total=exTotal();
- if(exPaidSel.length===1&&(Number(exPaidAmounts[exPaidSel[0]])||0)===0)exPaidAmounts[exPaidSel[0]]=total;
  renderExpenseFormUI();};
 $('exCur').onchange=function(){updateExpenseSummaries();};
 $('addExBtn').onclick=function(){var t=getTrip(currentTripId);if(!t)return;if(!canEditNow(t)){alert(tripReadOnly(t)?'此行程已封存，唯讀。':'你的角色沒有編輯權限。');return}
