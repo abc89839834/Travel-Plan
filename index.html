@@ -86,6 +86,8 @@ footer{margin-top:32px;text-align:center;color:var(--muted);font-size:12px;line-
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;width:auto}
 .chip.on{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
+.chip.mode{border-radius:12px}
+.chip.mode.on{background:var(--mint);color:#101a36;border-color:var(--mint)}
 .chip.done{background:#1d4a2e;border-color:#2f7a4a;color:#bff0cf}
 .search-item{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;margin:6px 0}
 .search-item b{display:block;font-size:14px}
@@ -475,9 +477,9 @@ trips/{tripId}/expenses/{expenseId}
     <button class="btn btn-sm secondary" id="clearPaidCustomBtn" type="button">清除自訂金額，回到灰字平分</button>
     <div style="margin-top:14px"><b>如何分</b></div>
     <div class="chips" id="splitModeChips">
-      <button class="chip on" data-mode="equal" type="button">均分</button>
-      <button class="chip" data-mode="shares" type="button">按份數</button>
-      <button class="chip" data-mode="amounts" type="button">自訂金額</button>
+      <button class="chip mode on" data-mode="equal" type="button">均分</button>
+      <button class="chip mode" data-mode="shares" type="button">按份數</button>
+      <button class="chip mode" data-mode="amounts" type="button">自訂金額</button>
     </div>
     <div class="chips" id="splitChips"></div>
     <div id="splitDetail"></div>
@@ -905,7 +907,7 @@ function enterFootprint(){fpTripFilter='all';currentMapDay='all';
  fetchAllTripSubs('itinerary').then(function(data){fpData=data;renderFootprint();});}
 function renderFootprint(){
  var trips=fpData.map(function(f){return f.trip});
- $('fpTripFilter').innerHTML=trips.length>1?('<button class="chip '+(fpTripFilter==='all'?'on':'')+'" data-fptrip="all" type="button">全部行程</button>'+trips.map(function(t){return '<button class="chip '+(fpTripFilter===t.id?'on':'')+'" data-fptrip="'+esc(t.id)+'" type="button">'+esc(t.title)+'</button>'}).join('')):'';
+ $('fpTripFilter').innerHTML=trips.length>1?('<button class="chip mode '+(fpTripFilter==='all'?'on':'')+'" data-fptrip="all" type="button">全部行程</button>'+trips.map(function(t){return '<button class="chip mode '+(fpTripFilter===t.id?'on':'')+'" data-fptrip="'+esc(t.id)+'" type="button">'+esc(t.title)+'</button>'}).join('')):'';
  $('fpTripFilter').querySelectorAll('[data-fptrip]').forEach(function(b){b.onclick=function(){fpTripFilter=b.getAttribute('data-fptrip');renderFootprint();};});
  var items=[];fpData.forEach(function(f){if(fpTripFilter!=='all'&&f.trip.id!==fpTripFilter)return;f.items.forEach(function(x){var c=Object.assign({},x);c._tripId=f.trip.id;c._tripTitle=f.trip.title;items.push(c)})});
  var sorted=sortItinerary({itinerary:items});
