@@ -29,7 +29,7 @@ label{display:block;font-size:var(--fs-ui);line-height:var(--lh-ui);font-weight:
 .btn-sm{width:auto;padding:7px 12px;font-size:var(--fs-ui);line-height:var(--lh-ui);font-weight:500}
 .btn.danger{background:transparent;color:var(--danger);border:1px solid #5e2a3a}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 16px 150px}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 16px 200px}
 .stars{position:fixed;inset:0;z-index:0;pointer-events:none}
 .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
 .stars i:nth-child(1){top:6%;left:8%;opacity:.9}
@@ -49,6 +49,7 @@ label{display:block;font-size:var(--fs-ui);line-height:var(--lh-ui);font-weight:
 /* 登入頁：自己的深藍星空設計，非複製參考站 */
 .login-hero{position:relative;overflow:hidden;border-radius:0 0 32px 32px;background:radial-gradient(700px 320px at 85% 0%,rgba(120,140,220,.20),transparent 60%),radial-gradient(600px 300px at 8% 15%,rgba(150,130,210,.16),transparent 60%),radial-gradient(600px 300px at 50% 110%,rgba(70,90,170,.22),transparent 60%),linear-gradient(180deg,#0a1124 0%,#0d1730 55%,#0b1226 100%);padding:56px 20px 28px;text-align:center}
 h1{font-family:"Noto Serif TC",Georgia,"Songti TC",serif;font-size:var(--fs-display);line-height:var(--lh-display);font-weight:700;margin:8px 0 4px}
+h4{font-size:var(--fs-body);line-height:var(--lh-heading);font-weight:700}
 .sub{color:var(--muted);margin:0 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
 .warn{background:#3a2a12;border:1px solid #8a6a2a;color:#ffe1a1;border-radius:12px;padding:12px;font-size:var(--fs-ui);line-height:1.6;font-weight:500}
@@ -474,13 +475,13 @@ trips/{tripId}/expenses/{expenseId}
     <div class="row"><label>金額 <input id="exAmt" type="number" min="0" step="any" placeholder="150"></label>
     <label>幣別 <select id="exCur"><option>TWD</option><option>USD</option><option>JPY</option><option>HKD</option><option>EUR</option><option>KRW</option></select></label></div>
     <label>備註 <input id="exNote" placeholder="例如：米乖乖-烏魚子 $50*1（可留空）"></label>
-    <div style="margin-top:14px"><b>誰先付錢</b> <span class="small">（可多選；金額留空時以灰字預設金額計，灰字＝剩餘金額平分）</span></div>
+    <div style="margin-top:14px"><b>誰先付錢</b> <span class="small">（可多選；留空以灰字預設計，灰字＝剩餘金額平分）</span></div>
     <div class="amt-row amt-head"><span>成員</span><span class="head-amt">金額</span></div>
     <div id="paidByAmounts"></div>
     <p class="muted" id="paidBySummary"></p>
     <button class="btn btn-sm secondary" id="paidAllBtn" type="button">一人全付（全部算給第一位已選成員）</button>
     <button class="btn btn-sm secondary" id="clearPaidCustomBtn" type="button">清除自訂金額，回到灰字平分</button>
-    <div style="margin-top:14px"><b>如何分</b> <span class="small">（點名字選人；金額留空以灰字自動分配，填了就固定該列）</span></div>
+    <div style="margin-top:14px"><b>如何分</b> <span class="small">（點名字選人；留空灰字自動分配，填了就固定該列）</span></div>
     <div class="amt-row amt-head"><span>成員</span><span class="head-shares">份數</span><span class="head-amt">金額</span></div>
     <div id="splitDetail"></div>
     <p class="sum-bar" id="splitSummary"></p>
@@ -1461,7 +1462,7 @@ function renderExpOverview(t){
  /* 外幣現金換匯紀錄 */
  var fx=t.fxRecords||[];
  html+='<h4 style="margin:16px 0 6px">外幣現金換匯紀錄</h4>'+(fx.length?fx.map(function(f,i){return '<p class="muted">· '+esc(f.currency)+' '+Number(f.amount).toLocaleString()+'（匯率 '+esc(f.rate||'—')+'）'+(f.note?' — '+esc(f.note):'')+' <button class="btn btn-sm danger" data-fxdel="'+i+'" type="button">刪除</button></p>'}).join(''):'<p class="muted">尚無換匯紀錄。</p>')
-  +'<div class="row"><input id="fxCur" placeholder="幣別，如 JPY" style="max-width:110px"><input id="fxAmt" type="number" placeholder="金額"><input id="fxRate" placeholder="匯率，如 0.21"></div>'
+  +'<div class="row"><input id="fxCur" placeholder="幣別，如 JPY" style="min-width:130px;max-width:130px"><input id="fxAmt" type="number" placeholder="金額" style="min-width:110px"><input id="fxRate" placeholder="匯率，如 0.2" style="min-width:110px"></div>'
   +'<div style="height:8px"></div><button class="btn btn-sm secondary" id="fxAddBtn" type="button">新增換匯紀錄</button>';
  $('expOverview').innerHTML=html;
  $('overviewScope').onchange=function(){overviewScope=$('overviewScope').value;renderExpOverview(t);};
