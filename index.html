@@ -1299,9 +1299,9 @@ function effectiveAmounts(amounts,sel,total){var ph=placeholderFor(amounts,sel,t
  return out;}
 function updatePlaceholders(){var t=getTrip(currentTripId);if(!t)return;var total=exTotal();
  var phP=placeholderFor(exPaidAmounts,exPaidSel,total);
- document.querySelectorAll('#paidByAmounts [data-paid-amt]').forEach(function(inp){var k=inp.getAttribute('data-paid-amt');if(!isTypedAmt(exPaidAmounts[k]))inp.placeholder=String(phP)});
+ document.querySelectorAll('#paidByAmounts [data-paid-amt]').forEach(function(inp){var k=inp.getAttribute('data-paid-amt');if(!isTypedAmt(exPaidAmounts[k]))inp.placeholder=exPaidSel.indexOf(k)>=0?String(phP):'0'});
  var grey=splitGreyAmounts();
- document.querySelectorAll('#splitDetail [data-split-amt]').forEach(function(inp){var k=inp.getAttribute('data-split-amt');if(!isTypedAmt(exSplitAmounts[k]))inp.placeholder=grey[k]!=null?String(grey[k]):'';});}
+ document.querySelectorAll('#splitDetail [data-split-amt]').forEach(function(inp){var k=inp.getAttribute('data-split-amt');if(!isTypedAmt(exSplitAmounts[k]))inp.placeholder=grey[k]!=null?String(grey[k]):'0';});}
 function resetExpenseForm(t){editingExpenseId=null;$('addExBtn').textContent='記一筆花費';$('cancelEditExBtn').classList.add('hidden');
  $('exDate').value=todayStr();$('exCat').value='交通';$('exItem').value='';$('exNote').value='';$('exAmt').value='';$('exTaxRefund').checked=false;
  exReceiptData=null;renderExReceiptPreview();
@@ -1316,7 +1316,7 @@ $('exReceipt').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
  downscaleImage(f,1200,function(url){exReceiptData=url;renderExReceiptPreview();});};
 function renderExpenseFormUI(){var t=getTrip(currentTripId);if(!t)return;var members=memberListFor(t);
  $('paidByAmounts').innerHTML=members.map(function(m){var on=exPaidSel.indexOf(m.key)>=0;var typed=isTypedAmt(exPaidAmounts[m.key]);
-  return '<div class="amt-row"><button class="chip '+(on?'on':'')+'" data-paid="'+esc(m.key)+'" type="button">'+esc(m.label)+'</button><input type="number" min="0" step="any" data-paid-amt="'+esc(m.key)+'" value="'+(typed&&on?esc(exPaidAmounts[m.key]):'')+'" placeholder="'+placeholderFor(exPaidAmounts,exPaidSel,exTotal())+'"'+(on?'':' disabled')+'></div>'}).join('');
+  return '<div class="amt-row"><button class="chip '+(on?'on':'')+'" data-paid="'+esc(m.key)+'" type="button">'+esc(m.label)+'</button><input type="number" min="0" step="any" data-paid-amt="'+esc(m.key)+'" value="'+(typed&&on?esc(exPaidAmounts[m.key]):'')+'" placeholder="'+(on?placeholderFor(exPaidAmounts,exPaidSel,exTotal()):'0')+'"'+(on?'':' disabled')+'></div>'}).join('');
  $('paidByAmounts').querySelectorAll('[data-paid]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-paid');var i=exPaidSel.indexOf(k);
   if(i>=0){if(exPaidSel.length>1){exPaidSel.splice(i,1);delete exPaidAmounts[k]}}else{exPaidSel.push(k);exPaidAmounts[k]=null}
   renderExpenseFormUI();updateExpenseSummaries();};});
@@ -1329,7 +1329,7 @@ function renderExpenseFormUI(){var t=getTrip(currentTripId);if(!t)return;var mem
   renderExpenseFormUI();updateExpenseSummaries();};});}
  var grey=splitGreyAmounts();
  det.innerHTML=members.map(function(m){var on=exSplitSel.indexOf(m.key)>=0;var sh=on?(exSplitShares[m.key]||1):0;var typed=isTypedAmt(exSplitAmounts[m.key]);
-  return '<div class="amt-row">'+splitNameBtn(m)+'<span class="stepper"><button type="button" data-share-dec="'+esc(m.key)+'">−</button><span>'+(on?sh:'')+'</span><button type="button" data-share-inc="'+esc(m.key)+'">＋</button></span><input type="number" min="0" step="any" data-split-amt="'+esc(m.key)+'" value="'+(typed&&on?esc(exSplitAmounts[m.key]):'')+'" placeholder="'+(on&&grey[m.key]!=null?grey[m.key]:'')+'"'+(on?'':' disabled')+'></div>'}).join('');
+  return '<div class="amt-row">'+splitNameBtn(m)+'<span class="stepper"><button type="button" data-share-dec="'+esc(m.key)+'">−</button><span>'+(on?sh:'')+'</span><button type="button" data-share-inc="'+esc(m.key)+'">＋</button></span><input type="number" min="0" step="any" data-split-amt="'+esc(m.key)+'" value="'+(typed&&on?esc(exSplitAmounts[m.key]):'')+'" placeholder="'+(on&&grey[m.key]!=null?grey[m.key]:'0')+'"'+(on?'':' disabled')+'></div>'}).join('');
  bindSplitNames(det);
  det.querySelectorAll('[data-share-dec]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-share-dec');exSplitShares[k]=Math.max(0,(exSplitShares[k]||1)-1);if(exSplitShares[k]===0)exSplitSel=exSplitSel.filter(function(x){return x!==k});renderExpenseFormUI();updateExpenseSummaries();};});
  det.querySelectorAll('[data-share-inc]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-share-inc');exSplitShares[k]=(exSplitShares[k]||0)+1;if(exSplitSel.indexOf(k)<0)exSplitSel.push(k);renderExpenseFormUI();updateExpenseSummaries();};});
