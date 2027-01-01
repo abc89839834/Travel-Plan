@@ -641,10 +641,10 @@ function showNav(nav){currentNav=nav;
 document.querySelectorAll('#bottomNav button').forEach(function(b){b.addEventListener('click',function(){showNav(b.getAttribute('data-nav'))})});
 function showApp(){loadCachedNickname();$('loginView').classList.add('hidden');$('deniedView').classList.add('hidden');$('appView').classList.remove('hidden');
  updateUserLine();
- setSyncBadge(); showNav(currentNav==='home'?'home':currentNav); renderMembers(); fillCfgForm(); if(currentTripId) renderDetail(); maybeOnboard(); }
+ setSyncBadge(); showNav(currentNav==='home'?'home':currentNav); renderMembers(); fillCfgForm(); if(currentTripId) renderDetail(); }
 function showLogin(){ $('appView').classList.add('hidden');$('deniedView').classList.add('hidden');$('loginView').classList.remove('hidden');}
 /* 陌生人門擋：已登入但行程訂閱被規則拒絕時，只顯示整頁提示，不顯示主介面 */
-function showDenied(){$('loginView').classList.add('hidden');$('appView').classList.add('hidden');$('deniedView').classList.remove('hidden');}
+function showDenied(){$('loginView').classList.add('hidden');$('appView').classList.add('hidden');['itSheet','exSheet','itemDetailSheet','legSheet','archiveSheet','deleteSheet','onboardSheet','newTripSheet'].forEach(function(id){closeSheet(id)});$('deniedView').classList.remove('hidden');}
 function clearDenied(){var d=$('deniedView');if(d)d.classList.add('hidden');if(user)$('appView').classList.remove('hidden');}
 /* ===== 新手導覽（第一次開啟顯示，可跳過） ===== */
 var ONBOARD_STEPS=[
@@ -653,6 +653,7 @@ var ONBOARD_STEPS=[
  {t:'分帳與結算',d:'花費可以設定誰先付錢、怎麼分攤，結算頁會算出每人應收應付、建議轉帳，標記已付後即結清。'},
  {t:'足跡地圖',d:'有經緯度的地點會出現在足跡地圖，路線是實際道路或鐵軌；點「⤢ 顯示全部」可以一次看完全部地點。'}];
 var onboardStep=0;
+var onboardShown=false;
 function maybeOnboard(){try{if(localStorage.getItem(LS_ONBOARD))return}catch(e){return} onboardStep=0;renderOnboard();openSheet('onboardSheet')}
 function renderOnboard(){var s=ONBOARD_STEPS[onboardStep];$('onboardBody').innerHTML='<h3 style="margin:8px 0">'+esc(s.t)+'</h3><p class="muted">'+esc(s.d)+'</p>';
  $('onboardDots').textContent=ONBOARD_STEPS.map(function(_,i){return i===onboardStep?'●':'○'}).join('');
@@ -678,7 +679,7 @@ function tripFromDoc(doc){var d=doc.data();return {id:doc.id,title:d.title,start
    改用 memberUids array-contains 只查自己是成員的行程，規則才能放行；
    排序改在前端依 createdAt 由新到舊（單一 array-contains 查詢不需複合索引）。 */
 function subscribeTrips(){if(!fbDb||!user)return;if(unsubTrips)unsubTrips();
- unsubTrips=fbDb.collection('trips').where('memberUids','array-contains',user.uid).onSnapshot(function(snap){fbConnected=true;clearDenied();
+ unsubTrips=fbDb.collection('trips').where('memberUids','array-contains',user.uid).onSnapshot(function(snap){fbConnected=true;clearDenied();if(!onboardShown){onboardShown=true;maybeOnboard();}
    store={trips:snap.docs.slice().sort(function(a,b){var ca=a.data().createdAt,cb=b.data().createdAt;var ta=ca&&ca.toMillis?ca.toMillis():0,tb=cb&&cb.toMillis?cb.toMillis():0;return tb-ta;}).map(tripFromDoc)};setSyncBadge();renderTrips();renderHome();if(currentTripId)subscribeDetail(currentTripId);},
   function(err){console.error(err);fbConnected=false;setSyncBadge();
    if(err&&err.code==='permission-denied'&&user&&fbAuth&&fbAuth.currentUser){showDenied();}
@@ -1549,7 +1550,7 @@ function renderAccount(){$('accountInfo').innerHTML=user?(('暱稱：<b>'+esc((u
  var ni=$('nickInput');if(ni&&document.activeElement!==ni)ni.value=user?((user.displayName||'').trim()):'';}
 $('accountSettingsBtn').onclick=function(){['viewHome','viewTrips','viewWishes','viewAccount','viewFootprint','viewExpensesOverview'].forEach(function(v){$(v).classList.add('hidden')});$('viewSettings').classList.remove('hidden');};
 $('accountLogoutBtn').onclick=function(){doLogout();};
-function doLogout(){if(unsubTrips){unsubTrips();unsubTrips=null;}if(unsubDetail){unsubDetail();unsubDetail=null;}if(fbAuth){fbAuth.signOut().then(function(){user=null;showLogin();});}else{user=null;showLogin();}}
+function doLogout(){onboardShown=false;if(unsubTrips){unsubTrips();unsubTrips=null;}if(unsubDetail){unsubDetail();unsubDetail=null;}if(fbAuth){fbAuth.signOut().then(function(){user=null;showLogin();});}else{user=null;showLogin();}}
 /* ===== 設定 ===== */
 function fillCfgForm(){var c=loadCfg();$('cfgApiKey').value=c.apiKey||'';$('cfgAuthDomain').value=c.authDomain||'';$('cfgProjectId').value=c.projectId||'';$('cfgStorageBucket').value=c.storageBucket||'';$('cfgMessagingSenderId').value=c.messagingSenderId||'';$('cfgAppId').value=c.appId||'';}
 $('saveCfgBtn').onclick=function(){var c={apiKey:$('cfgApiKey').value.trim(),authDomain:$('cfgAuthDomain').value.trim(),projectId:$('cfgProjectId').value.trim(),storageBucket:$('cfgStorageBucket').value.trim(),messagingSenderId:$('cfgMessagingSenderId').value.trim(),appId:$('cfgAppId').value.trim()};
